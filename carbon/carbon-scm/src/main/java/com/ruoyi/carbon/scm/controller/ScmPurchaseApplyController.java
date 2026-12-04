@@ -7,6 +7,8 @@ import com.ruoyi.carbon.scm.domain.ScmPurchaseApplyDetail;
 import com.ruoyi.carbon.scm.domain.ScmPurchasePlanDetail;
 import com.ruoyi.carbon.scm.service.IScmPurchaseApplyService;
 import com.ruoyi.carbon.scm.service.IScmPurchasePlanDetailService;
+import com.ruoyi.carbon.wms.domain.WmsMaterialInfo;
+import com.ruoyi.carbon.wms.service.IWmsMaterialInfoService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.core.controller.BaseController;
@@ -42,6 +44,9 @@ public class ScmPurchaseApplyController extends BaseController {
 
     @Autowired
     private IScmPurchasePlanDetailService scmPurchasePlanDetailService;
+
+    @Autowired
+    private IWmsMaterialInfoService wmsMaterialInfoService;
 
     /**
      * 查询采购申请列表
@@ -120,6 +125,20 @@ public class ScmPurchaseApplyController extends BaseController {
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         ScmPurchaseApply apply = scmPurchaseApplyService.selectScmPurchaseApplyById(id);
         List<ScmPurchaseApplyDetail> detailList = apply.getScmPurchaseApplyDetailList();
+
+        detailList.forEach(detail -> {
+            // 获取物料信息
+            WmsMaterialInfo materialInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(id);
+            if (materialInfo != null) {
+                detail.setMaterialName(materialInfo.getName());
+                detail.setMaterialModel(materialInfo.getModel());
+                detail.setMaterialUnit(materialInfo.getUnit());
+                detail.setMaterialSpecification(materialInfo.getSpecification());
+                detail.setMaterialCode(materialInfo.getCode());
+                detail.setMaterialPrice(materialInfo.getPrice());
+            }
+        });
+
         return AjaxResult.success(apply);
     }
 

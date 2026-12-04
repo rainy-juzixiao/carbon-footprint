@@ -189,13 +189,13 @@ public class MesMaterialRequisitionController extends BaseController {
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         MesMaterialRequisition apply = mesMaterialRequisitionService.selectMesMaterialRequisitionById(id);
         //获取产品信息
-        WmsMaterialInfo materialInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(apply.getProductId());
-        if (materialInfo != null) {
-            apply.setMaterialCode(materialInfo.getCode());
-            apply.setMaterialModel(materialInfo.getModel());
-            apply.setMaterialName(materialInfo.getName());
-            apply.setMaterialUnit(materialInfo.getUnit());
-            apply.setMaterialSpecification(materialInfo.getSpecification());
+        WmsMaterialInfo productInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(apply.getProductId());
+        if (productInfo != null) {
+            apply.setMaterialCode(productInfo.getCode());
+            apply.setMaterialModel(productInfo.getModel());
+            apply.setMaterialName(productInfo.getName());
+            apply.setMaterialUnit(productInfo.getUnit());
+            apply.setMaterialSpecification(productInfo.getSpecification());
         }
         //获取排产信息
         MesProductPlan plan = mesProductPlanService.selectMesProductPlanById(apply.getPlanId());
@@ -210,13 +210,13 @@ public class MesMaterialRequisitionController extends BaseController {
         //获取物料信息
         List<MesMaterialRequisitionDetail> detailList = apply.getMesMaterialRequisitionDetailList();
         detailList.forEach(detail -> {
-            WmsMaterialInfo materialInfo1 = wmsMaterialInfoService.selectWmsMaterialInfoById(detail.getMaterialId());
-            if (materialInfo1 != null) {
-                detail.setMaterialCode(materialInfo1.getCode());
-                detail.setMaterialModel(materialInfo1.getModel());
-                detail.setMaterialName(materialInfo1.getName());
-                detail.setMaterialUnit(materialInfo1.getUnit());
-                detail.setMaterialSpecification(materialInfo1.getSpecification());
+            WmsMaterialInfo materialInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(detail.getMaterialId());
+            if (materialInfo != null) {
+                detail.setMaterialCode(materialInfo.getCode());
+                detail.setMaterialModel(materialInfo.getModel());
+                detail.setMaterialName(materialInfo.getName());
+                detail.setMaterialUnit(materialInfo.getUnit());
+                detail.setMaterialSpecification(materialInfo.getSpecification());
             }
         });
         return AjaxResult.success(apply);

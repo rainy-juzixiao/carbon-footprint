@@ -3,9 +3,6 @@ package com.ruoyi.carbon.scm.domain;
 import java.util.List;
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import lombok.Data;
-import org.apache.commons.lang3.builder.ToStringBuilder;
-import org.apache.commons.lang3.builder.ToStringStyle;
 import com.ruoyi.common.annotation.Excel;
 import com.ruoyi.common.core.domain.BaseEntity;
 
@@ -19,7 +16,6 @@ import io.swagger.annotations.ApiModelProperty;
  * @date 2022-06-29
  */
 @ApiModel("采购申请")
-@Data
 public class ScmPurchaseApply extends BaseEntity
 {
     private static final long serialVersionUID = 1L;
@@ -94,4 +90,123 @@ public class ScmPurchaseApply extends BaseEntity
 	@ApiModelProperty(hidden = true)
     private List<ScmPurchaseApplyDetail> scmPurchaseApplyDetailList;
 
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getApplyNo() {
+        return applyNo;
+    }
+
+    public void setApplyNo(String applyNo) {
+        this.applyNo = applyNo;
+    }
+
+    public Long getPlanId() {
+        return planId;
+    }
+
+    public void setPlanId(Long planId) {
+        this.planId = planId;
+    }
+
+    public String getPlanNo() {
+        return planNo;
+    }
+
+    public void setPlanNo(String planNo) {
+        this.planNo = planNo;
+    }
+
+    public String getApplyType() {
+        return applyType;
+    }
+
+    public void setApplyType(String applyType) {
+        this.applyType = applyType;
+    }
+
+    public Long getReplenishId() {
+        return replenishId;
+    }
+
+    public void setReplenishId(Long replenishId) {
+        this.replenishId = replenishId;
+    }
+
+    public String getReplenishNo() {
+        return replenishNo;
+    }
+
+    public void setReplenishNo(String replenishNo) {
+        this.replenishNo = replenishNo;
+    }
+
+    public String getApplyUser() {
+        return applyUser;
+    }
+
+    public void setApplyUser(String applyUser) {
+        this.applyUser = applyUser;
+    }
+
+    public Date getApplyTime() {
+        return applyTime;
+    }
+
+    public void setApplyTime(Date applyTime) {
+        this.applyTime = applyTime;
+    }
+
+    public String getApplyStatus() {
+        return applyStatus;
+    }
+
+    public void setApplyStatus(String applyStatus) {
+        this.applyStatus = applyStatus;
+    }
+
+    public String getAuditUser() {
+        return auditUser;
+    }
+
+    public void setAuditUser(String auditUser) {
+        this.auditUser = auditUser;
+    }
+
+    public Date getAuditTime() {
+        return auditTime;
+    }
+
+    public void setAuditTime(Date auditTime) {
+        this.auditTime = auditTime;
+    }
+
+    public String getAuditStatus() {
+        return auditStatus;
+    }
+
+    public void setAuditStatus(String auditStatus) {
+        this.auditStatus = auditStatus;
+    }
+
+    public String getAuditComment() {
+        return auditComment;
+    }
+
+    public void setAuditComment(String auditComment) {
+        this.auditComment = auditComment;
+    }
+
+    public List<ScmPurchaseApplyDetail> getScmPurchaseApplyDetailList() {
+        return scmPurchaseApplyDetailList;
+    }
+
+    public void setScmPurchaseApplyDetailList(List<ScmPurchaseApplyDetail> scmPurchaseApplyDetailList) {
+        this.scmPurchaseApplyDetailList = scmPurchaseApplyDetailList;
+    }
 }

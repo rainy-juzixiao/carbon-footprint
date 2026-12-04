@@ -7,6 +7,8 @@ import com.ruoyi.carbon.mes.domain.MesProductSchedule;
 import com.ruoyi.carbon.mes.domain.MesProductScheduleMaterial;
 import com.ruoyi.carbon.mes.service.IMesProductPlanService;
 import com.ruoyi.carbon.mes.service.IMesProductScheduleService;
+import com.ruoyi.carbon.wms.domain.WmsMaterialInfo;
+import com.ruoyi.carbon.wms.service.IWmsMaterialInfoService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -35,6 +37,8 @@ public class MesProductScheduleController extends BaseController {
     private IMesProductScheduleService mesProductScheduleService;
     @Autowired
     private IMesProductPlanService mesProductPlanService;
+    @Autowired
+    private IWmsMaterialInfoService wmsMaterialInfoService;
 
     /**
      * 查询计划排产列表
@@ -86,8 +90,26 @@ public class MesProductScheduleController extends BaseController {
         MesProductPlan plan = mesProductPlanService.selectMesProductPlanById(schedule.getPlanId());
         schedule.setPlanNo(plan.getSerialNo());
         //获取产品信息
+        WmsMaterialInfo productInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(schedule.getMaterialId());
+        if (productInfo != null) {
+            schedule.setMaterialCode(productInfo.getCode());
+            schedule.setMaterialModel(productInfo.getModel());
+            schedule.setMaterialSpecification(productInfo.getSpecification());
+            schedule.setMaterialUnit(productInfo.getUnit());
+            schedule.setMaterialName(productInfo.getName());
+        }
         //获取明细物料信息
         List<MesProductScheduleMaterial> detailList = schedule.getMesProductScheduleMaterialList();
+        detailList.forEach(detail -> {
+            WmsMaterialInfo materialInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(detail.getMaterialId());
+            if (materialInfo != null) {
+                detail.setMaterialCode(materialInfo.getCode());
+                detail.setMaterialModel(materialInfo.getModel());
+                detail.setMaterialUnit(materialInfo.getUnit());
+                detail.setMaterialName(materialInfo.getName());
+                detail.setMaterialSpecification(materialInfo.getSpecification());
+            }
+        });
         return AjaxResult.success(schedule);
     }
 

@@ -34,6 +34,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="specification != null  and specification != ''"> and specification like concat('%', #{specification}, '%')</if>
             <if test="unit != null  and unit != ''"> and unit = #{unit}</if>
             <if test="price != null "> and price = #{price}</if>
+            <if test="categoryId  != null"> and category_id = #{categoryId}</if>
             <if test="type != null  and type != ''"> and type = #{type}</if>
         </where>
     </select>

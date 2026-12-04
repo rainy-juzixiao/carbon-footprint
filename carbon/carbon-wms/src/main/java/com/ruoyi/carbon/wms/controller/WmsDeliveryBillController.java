@@ -3,7 +3,9 @@ package com.ruoyi.carbon.wms.controller;
 import com.github.xiaoymin.knife4j.annotations.DynamicParameter;
 import com.github.xiaoymin.knife4j.annotations.DynamicResponseParameters;
 import com.ruoyi.carbon.wms.domain.WmsDeliveryBill;
+import com.ruoyi.carbon.wms.domain.WmsMaterialInfo;
 import com.ruoyi.carbon.wms.service.IWmsDeliveryBillService;
+import com.ruoyi.carbon.wms.service.IWmsMaterialInfoService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -31,6 +33,8 @@ import java.util.List;
 public class WmsDeliveryBillController extends BaseController {
     @Autowired
     private IWmsDeliveryBillService wmsDeliveryBillService;
+    @Autowired
+    private IWmsMaterialInfoService wmsMaterialInfoService;
 
     /**
      * 查询配送单列表
@@ -79,7 +83,14 @@ public class WmsDeliveryBillController extends BaseController {
             })
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
-        return AjaxResult.success(wmsDeliveryBillService.selectWmsDeliveryBillById(id));
+        WmsDeliveryBill bill = wmsDeliveryBillService.selectWmsDeliveryBillById(id);
+        bill.getWmsDeliveryBillDetailList().forEach(detail -> {
+            WmsMaterialInfo materialInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(detail.getMaterialId());
+            if (materialInfo != null) {
+                detail.setMaterialName(materialInfo.getName());
+            }
+        });
+        return AjaxResult.success(bill);
     }
 
     /**

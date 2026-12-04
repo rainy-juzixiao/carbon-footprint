@@ -26,6 +26,10 @@ public class WmsDeliveryBillDetail extends BaseEntity
     @Excel(name = "物料")
     private Long materialId;
 
+    /** 物料 */
+    @Excel(name = "物料名称")
+    private String materialName;
+
     /** 生产批号 */
     @Excel(name = "生产批号")
     private String batchNo;
@@ -143,6 +147,14 @@ public class WmsDeliveryBillDetail extends BaseEntity
     public String getDetailRemark() 
     {
         return detailRemark;
+    }
+
+    public String getMaterialName() {
+        return materialName;
+    }
+
+    public void setMaterialName(String materialName) {
+        this.materialName = materialName;
     }
 
     @Override

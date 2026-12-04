@@ -122,6 +122,7 @@ public class WmsCarrierApplyController extends BaseController {
                 detail.setMaterialModel(materialInfo.getModel());
                 detail.setMaterialUnit(materialInfo.getUnit());
                 detail.setMaterialSpecification(materialInfo.getSpecification());
+                detail.setPrice(materialInfo.getPrice());
             }
         });
         return AjaxResult.success(apply);

@@ -2,13 +2,11 @@ package com.ruoyi.system.domain;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import lombok.Data;
 
 /**
  * @author 支付宝支付实体
  * @date 2023/05/10
  */
-@Data
 @ApiModel(description = "支付宝支付实体")
 public class PaymentModel {
 
@@ -30,4 +28,27 @@ public class PaymentModel {
     @ApiModelProperty("支付方式： 1微信 2支付宝")
     private Integer paymentMethod;
 
+    public Long getOrderId() {
+        return orderId;
+    }
+
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
+    }
+
+    public String getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(String totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    public Integer getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(Integer paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
 }

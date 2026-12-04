@@ -6,6 +6,8 @@ import com.ruoyi.carbon.mes.domain.*;
 import com.ruoyi.carbon.mes.service.IMesProductJobService;
 import com.ruoyi.carbon.mes.service.IMesProductPlanService;
 import com.ruoyi.carbon.mes.service.IMesProductScheduleService;
+import com.ruoyi.carbon.wms.domain.WmsMaterialInfo;
+import com.ruoyi.carbon.wms.service.IWmsMaterialInfoService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -37,6 +39,8 @@ public class MesProductJobController extends BaseController {
     private IMesProductPlanService mesProductPlanService;
     @Autowired
     private IMesProductScheduleService mesProductScheduleService;
+    @Autowired
+    private IWmsMaterialInfoService wmsMaterialInfoService;
 
     /**
      * 查询作业装配列表
@@ -50,7 +54,7 @@ public class MesProductJobController extends BaseController {
     public TableDataInfo list(MesProductJob mesProductJob) {
         startPage();
         List<MesProductJob> list = mesProductJobService.selectMesProductJobList(mesProductJob);
-        list.stream().forEach(job -> {
+        list.forEach(job -> {
             MesProductPlan plan = mesProductPlanService.selectMesProductPlanById(job.getPlanId());
             if (plan != null) {
                 job.setPlanNo(plan.getSerialNo());
@@ -58,6 +62,14 @@ public class MesProductJobController extends BaseController {
             MesProductSchedule schedule = mesProductScheduleService.selectMesProductScheduleById(job.getScheduleId());
             if (schedule != null) {
                 job.setScheduleNo(schedule.getSerialNo());
+            }
+            WmsMaterialInfo productInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(job.getProductId());
+            if (productInfo != null) {
+                job.setProductName(productInfo.getName());
+                job.setMaterialModel(productInfo.getUnit());
+                job.setMaterialSpecification(productInfo.getSpecification());
+                job.setMaterialCode(productInfo.getCode());
+                job.setMaterialUnit(productInfo.getUnit());
             }
         });
         return getDataTable(list);
@@ -98,15 +110,44 @@ public class MesProductJobController extends BaseController {
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         MesProductJob job = mesProductJobService.selectMesProductJobById(id);
+
+        // 获取生产计划
         MesProductPlan plan = mesProductPlanService.selectMesProductPlanById(job.getPlanId());
         if (plan != null) {
             job.setPlanNo(plan.getSerialNo());
         }
+
+        // 获取排产信息
         MesProductSchedule schedule = mesProductScheduleService.selectMesProductScheduleById(job.getScheduleId());
-        job.setRequireQuantity(schedule.getRequireQuantity());
-        job.setFinishQuantity(schedule.getProductQuantity());
-        job.setScheduleNo(schedule.getSerialNo());
+        if (schedule!=null) {
+            job.setRequireQuantity(schedule.getRequireQuantity());
+            job.setFinishQuantity(schedule.getProductQuantity());
+            job.setScheduleNo(schedule.getSerialNo());
+        }
+
+        // 获取产品信息
+        WmsMaterialInfo productInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(job.getProductId());
+        if (productInfo != null) {
+            job.setProductName(productInfo.getName());
+            job.setMaterialModel(productInfo.getUnit());
+            job.setMaterialSpecification(productInfo.getSpecification());
+            job.setMaterialCode(productInfo.getCode());
+            job.setMaterialUnit(productInfo.getUnit());
+        }
+
         List<MesProductJobMaterial> detailList = job.getMesProductJobMaterialList();
+        detailList.forEach(detail -> {
+            // 获取物料信息
+            WmsMaterialInfo materialInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(detail.getMaterialId());
+            if (materialInfo != null) {
+                detail.setMaterialName(materialInfo.getName());
+                detail.setMaterialModel(materialInfo.getModel());
+                detail.setMaterialSpecification(materialInfo.getSpecification());
+                detail.setMaterialCode(materialInfo.getCode());
+                detail.setMaterialUnit(materialInfo.getUnit());
+            }
+        });
+
         return AjaxResult.success(job);
     }
 
@@ -121,28 +162,30 @@ public class MesProductJobController extends BaseController {
     @PostMapping
     public AjaxResult add(@RequestBody MesProductJob mesProductJob) {
         // 校验排产明细物料是否充足
-        // MesProductSchedule schedule = mesProductScheduleService
-        //         .selectMesProductScheduleById(mesProductJob.getScheduleId());
-        // List<MesProductScheduleMaterial> smList = schedule.getMesProductScheduleMaterialList();
-        // List<MesProductJobMaterial> pmList = mesProductJob.getMesProductJobMaterialList();
-        // StringBuilder error = new StringBuilder();
-        // for (MesProductJobMaterial pm : pmList) {
-        //     smList.stream().filter(sm -> {
-        //         if (sm.getMaterialId().longValue() == pm.getMaterialId().longValue()) {
-        //             double left = sm.getLeftQuantity() == null ? 0 : sm.getLeftQuantity().doubleValue();
-        //             if (left < pm.getUsageQuantity().doubleValue()) {
-        //                 return true;
-        //             }
-        //         }
-        //         return false;
-        //     }).findAny().ifPresent(sm -> {
-        //         error.append("物料[" + pm.getMaterialName() + "]剩余数量[" + sm.getLeftQuantity() + "]已不足，不能生产<br/>");
-        //     });
-        // }
-        // String msg = error.toString();
-        // if (StringUtils.isNotBlank(msg)) {
-        //     return AjaxResult.error(msg);
-        // }
+        MesProductSchedule schedule = mesProductScheduleService
+                .selectMesProductScheduleById(mesProductJob.getScheduleId());
+        if (schedule!=null) {
+            List<MesProductScheduleMaterial> smList = schedule.getMesProductScheduleMaterialList();
+            List<MesProductJobMaterial> pmList = mesProductJob.getMesProductJobMaterialList();
+            StringBuilder error = new StringBuilder();
+            for (MesProductJobMaterial pm : pmList) {
+                smList.stream().filter(sm -> {
+                    if (sm.getMaterialId().longValue() == pm.getMaterialId().longValue()) {
+                        double left = sm.getLeftQuantity() == null ? 0 : sm.getLeftQuantity();
+                        if (left < pm.getUsageQuantity()) {
+                            return true;
+                        }
+                    }
+                    return false;
+                }).findAny().ifPresent(sm -> {
+                    error.append("物料[" + pm.getMaterialName() + "]剩余数量[" + sm.getLeftQuantity() + "]已不足，不能生产<br/>");
+                });
+            }
+            String msg = error.toString();
+            if (StringUtils.isNotBlank(msg)) {
+                return AjaxResult.error(msg);
+            }
+        }
         return toAjax(mesProductJobService.insertMesProductJob(mesProductJob));
     }
 
@@ -175,25 +218,27 @@ public class MesProductJobController extends BaseController {
             MesProductJob job = mesProductJobService.selectMesProductJobById(mesProductJob.getId());
             MesProductSchedule schedule = mesProductScheduleService
                     .selectMesProductScheduleById(job.getScheduleId());
-            List<MesProductScheduleMaterial> smList = schedule.getMesProductScheduleMaterialList();
-            List<MesProductJobMaterial> pmList = job.getMesProductJobMaterialList();
-            StringBuilder error = new StringBuilder();
-            for (MesProductJobMaterial pm : pmList) {
-                smList.stream().filter(sm -> {
-                    if (sm.getMaterialId().longValue() == pm.getMaterialId().longValue()) {
-                        double left = sm.getLeftQuantity() == null ? 0 : sm.getLeftQuantity().doubleValue();
-                        if (left < pm.getUsageQuantity().doubleValue()) {
-                            return true;
+            if(schedule!=null) {
+                List<MesProductScheduleMaterial> smList = schedule.getMesProductScheduleMaterialList();
+                List<MesProductJobMaterial> pmList = job.getMesProductJobMaterialList();
+                StringBuilder error = new StringBuilder();
+                for (MesProductJobMaterial pm : pmList) {
+                    smList.stream().filter(sm -> {
+                        if (sm.getMaterialId().longValue() == pm.getMaterialId().longValue()) {
+                            double left = sm.getLeftQuantity() == null ? 0 : sm.getLeftQuantity().doubleValue();
+                            if (left < pm.getUsageQuantity().doubleValue()) {
+                                return true;
+                            }
                         }
-                    }
-                    return false;
-                }).findAny().ifPresent(sm -> {
-                    error.append("物料[" + pm.getMaterialName() + "]剩余数量[" + sm.getLeftQuantity() + "]已不足，不能生产<br/>");
-                });
-            }
-            String msg = error.toString();
-            if (StringUtils.isNotBlank(msg)) {
-                return AjaxResult.error(msg);
+                        return false;
+                    }).findAny().ifPresent(sm -> {
+                        error.append("物料[" + pm.getMaterialName() + "]剩余数量[" + sm.getLeftQuantity() + "]已不足，不能生产<br/>");
+                    });
+                }
+                String msg = error.toString();
+                if (StringUtils.isNotBlank(msg)) {
+                    return AjaxResult.error(msg);
+                }
             }
         }
         return toAjax(mesProductJobService.updateProductJobStatus(mesProductJob));

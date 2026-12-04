@@ -150,42 +150,46 @@ public class MesProductJobServiceImpl implements IMesProductJobService {
 		if ("1".equals(status)) {
 			job.setStartTime(DateUtils.getNowDate());
 			MesProductSchedule schedule = productScheduleService.selectMesProductScheduleById(job.getScheduleId());
-			List<MesProductScheduleMaterial> list = schedule.getMesProductScheduleMaterialList();
-			List<MesProductJobMaterial> jobDetail = job.getMesProductJobMaterialList();
-			list.stream().forEach(material -> {
-				List<MesProductJobMaterial> fList = jobDetail.stream()
-						.filter(detail -> detail.getMaterialId().longValue() == material.getMaterialId().longValue())
-						.collect(Collectors.toList());
-				if (fList != null && !fList.isEmpty()) {
-					MesProductJobMaterial fMaterial = fList.get(0);
-					double usage = material.getUsageQuantity() == null ? 0 : material.getUsageQuantity();
-					double left = material.getLeftQuantity() == null ? 0 : material.getLeftQuantity();
-					double consume = fMaterial.getUsageQuantity() == null ? 0 : fMaterial.getUsageQuantity();
-					material.setLeftQuantity(left - consume);
-					material.setUsageQuantity(usage + consume);
-				}
-			});
-			productScheduleService.updateMesProductSchedule(schedule);
+			if (schedule!=null){
+				List<MesProductScheduleMaterial> list = schedule.getMesProductScheduleMaterialList();
+				List<MesProductJobMaterial> jobDetail = job.getMesProductJobMaterialList();
+				list.stream().forEach(material -> {
+					List<MesProductJobMaterial> fList = jobDetail.stream()
+							.filter(detail -> detail.getMaterialId().longValue() == material.getMaterialId().longValue())
+							.collect(Collectors.toList());
+					if (fList != null && !fList.isEmpty()) {
+						MesProductJobMaterial fMaterial = fList.get(0);
+						double usage = material.getUsageQuantity() == null ? 0 : material.getUsageQuantity();
+						double left = material.getLeftQuantity() == null ? 0 : material.getLeftQuantity();
+						double consume = fMaterial.getUsageQuantity() == null ? 0 : fMaterial.getUsageQuantity();
+						material.setLeftQuantity(left - consume);
+						material.setUsageQuantity(usage + consume);
+					}
+				});
+				productScheduleService.updateMesProductSchedule(schedule);
+			}
 		}
 		// 完成后更细排产的生产数量
 		if ("2".equals(status)) {
 			job.setEndTime(DateUtils.getNowDate());
 			MesProductSchedule schedule = productScheduleService.selectMesProductScheduleById(job.getScheduleId());
-			double quantity = schedule.getProductQuantity() == null ? 0 : schedule.getProductQuantity();
-			schedule.setProductQuantity(quantity + job.getProductQuantity());
-			productScheduleService.updateMesProductSchedule(schedule);
-			//生成完工单
-			MesProductFinish mesProductFinish = new MesProductFinish();
-			mesProductFinish.setSerialNo(CodeUtil.getSerialNo(SerialNoPrefix.SCWG));
-			mesProductFinish.setPlanId(job.getPlanId());
-			mesProductFinish.setJobId(job.getId());
-			mesProductFinish.setScheduleId(job.getScheduleId());
-			mesProductFinish.setMaterialId(job.getProductId());
-			mesProductFinish.setFinishDate(job.getEndTime());
-			mesProductFinish.setFinishQuantity(job.getProductQuantity());
-			mesProductFinish.setBatchNo(CodeUtil.getSerialNo(SerialNoPrefix.CPB));
-			mesProductFinish.setStatus("0");
-			productFinishService.insertMesProductFinish(mesProductFinish);
+			if (schedule!=null) {
+				double quantity = schedule.getProductQuantity() == null ? 0 : schedule.getProductQuantity();
+				schedule.setProductQuantity(quantity + job.getProductQuantity());
+				productScheduleService.updateMesProductSchedule(schedule);
+				//生成完工单
+				MesProductFinish mesProductFinish = new MesProductFinish();
+				mesProductFinish.setSerialNo(CodeUtil.getSerialNo(SerialNoPrefix.SCWG));
+				mesProductFinish.setPlanId(job.getPlanId());
+				mesProductFinish.setJobId(job.getId());
+				mesProductFinish.setScheduleId(job.getScheduleId());
+				mesProductFinish.setMaterialId(job.getProductId());
+				mesProductFinish.setFinishDate(job.getEndTime());
+				mesProductFinish.setFinishQuantity(job.getProductQuantity());
+				mesProductFinish.setBatchNo(CodeUtil.getSerialNo(SerialNoPrefix.CPB));
+				mesProductFinish.setStatus("0");
+				productFinishService.insertMesProductFinish(mesProductFinish);
+			}
 		}
 		int r = mesProductJobMapper.updateMesProductJob(job);
 		return r;

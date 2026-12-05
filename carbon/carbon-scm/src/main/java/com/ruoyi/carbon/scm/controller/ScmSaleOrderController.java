@@ -7,6 +7,8 @@ import com.ruoyi.carbon.scm.domain.ScmSaleOrder;
 import com.ruoyi.carbon.scm.domain.ScmSaleOrderDetail;
 import com.ruoyi.carbon.scm.service.IScmSaleCustomerService;
 import com.ruoyi.carbon.scm.service.IScmSaleOrderService;
+import com.ruoyi.carbon.wms.domain.WmsMaterialInfo;
+import com.ruoyi.carbon.wms.service.IWmsMaterialInfoService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.core.controller.BaseController;
@@ -41,6 +43,8 @@ public class ScmSaleOrderController extends BaseController {
     private IScmSaleOrderService scmSaleOrderService;
     @Autowired
     private IScmSaleCustomerService scmSaleCustomerService;
+    @Autowired
+    private IWmsMaterialInfoService wmsMaterialInfoService;
 
     /**
      * 查询销售订单列表
@@ -125,6 +129,17 @@ public class ScmSaleOrderController extends BaseController {
             saleOrder.setContact(customer.getContact());
             saleOrder.setContactTel(customer.getContactTel());
         }
+        orderDetailList.forEach(detail -> {
+            // 获取物料信息
+            WmsMaterialInfo materialInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(detail.getMaterialId());
+            if (materialInfo != null) {
+                detail.setMaterialCode(materialInfo.getCode());
+                detail.setMaterialModel(materialInfo.getModel());
+                detail.setMaterialSpecification(materialInfo.getSpecification());
+                detail.setMaterialName(materialInfo.getName());
+                detail.setMaterialUnit(materialInfo.getUnit());
+            }
+        });
         return AjaxResult.success(saleOrder);
     }
 

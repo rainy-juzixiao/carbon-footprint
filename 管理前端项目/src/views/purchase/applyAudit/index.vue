@@ -49,8 +49,7 @@
             </el-form-item>
         </el-form>
 
-        <el-table v-loading="loading" :data="applyList" @selection-change="handleSelectionChange">
-            <el-table-column type="selection" width="55" align="center" />
+        <el-table v-loading="loading" :data="applyList">
             <el-table-column label="编号" align="center" prop="id" />
             <el-table-column label="申请单号" align="center" prop="applyNo" />
             <el-table-column label="计划单号" align="center" prop="planNo" />
@@ -158,8 +157,7 @@
                 </el-form-item>
                 <el-divider content-position="center">采购申请明细信息</el-divider>
                 <el-table :data="scmPurchaseApplyDetailList" :row-class-name="rowScmPurchaseApplyDetailIndex"
-                    @selection-change="handleScmPurchaseApplyDetailSelectionChange" ref="scmPurchaseApplyDetail">
-                    <el-table-column type="selection" width="50" align="center" />
+                    ref="scmPurchaseApplyDetail">
                     <el-table-column label="序号" align="center" prop="index" width="50" />
                     <el-table-column label="物料" prop="materialId" width="300">
                         <template #default="scope">
@@ -368,13 +366,6 @@ function resetQuery() {
     handleQuery();
 }
 
-// 多选框选中数据
-function handleSelectionChange(selection) {
-    ids.value = selection.map(item => item.id);
-    single.value = selection.length != 1;
-    multiple.value = !selection.length;
-}
-
 /** 修改按钮操作 */
 function handleUpdate(row) {
     reset();
@@ -406,11 +397,6 @@ function submitForm(pass) {
 /** 采购申请明细序号 */
 function rowScmPurchaseApplyDetailIndex({ row, rowIndex }) {
     row.index = rowIndex + 1;
-}
-
-/** 复选框选中数据 */
-function handleScmPurchaseApplyDetailSelectionChange(selection) {
-    checkedScmPurchaseApplyDetail.value = selection.map(item => item.index)
 }
 
 getList();

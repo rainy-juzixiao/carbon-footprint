@@ -40,6 +40,22 @@ public class MesProductScheduleController extends BaseController {
     @Autowired
     private IWmsMaterialInfoService wmsMaterialInfoService;
 
+
+    /**
+     * 获取物料档案信息
+     * @param model 计划排产
+     */
+    public void getMaterialInfo(MesProductSchedule model) {
+        WmsMaterialInfo materialInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(model.getMaterialId());
+        if (materialInfo != null) {
+            model.setMaterialName(materialInfo.getName());
+            model.setMaterialModel(materialInfo.getModel());
+            model.setMaterialSpecification(materialInfo.getSpecification());
+            model.setMaterialUnit(materialInfo.getUnit());
+            model.setMaterialCode(materialInfo.getCode());
+        }
+    }
+
     /**
      * 查询计划排产列表
      */
@@ -54,6 +70,7 @@ public class MesProductScheduleController extends BaseController {
     public TableDataInfo list(MesProductSchedule mesProductSchedule) {
         startPage();
         List<MesProductSchedule> list = mesProductScheduleService.selectMesProductScheduleList(mesProductSchedule);
+        list.forEach(this::getMaterialInfo);
         return getDataTable(list);
     }
 
@@ -88,16 +105,11 @@ public class MesProductScheduleController extends BaseController {
         MesProductSchedule schedule = mesProductScheduleService.selectMesProductScheduleById(id);
         //获取计划信息
         MesProductPlan plan = mesProductPlanService.selectMesProductPlanById(schedule.getPlanId());
-        schedule.setPlanNo(plan.getSerialNo());
-        //获取产品信息
-        WmsMaterialInfo productInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(schedule.getMaterialId());
-        if (productInfo != null) {
-            schedule.setMaterialCode(productInfo.getCode());
-            schedule.setMaterialModel(productInfo.getModel());
-            schedule.setMaterialSpecification(productInfo.getSpecification());
-            schedule.setMaterialUnit(productInfo.getUnit());
-            schedule.setMaterialName(productInfo.getName());
+        if (plan != null) {
+            schedule.setPlanNo(plan.getSerialNo());
         }
+        //获取产品信息
+        getMaterialInfo(schedule);
         //获取明细物料信息
         List<MesProductScheduleMaterial> detailList = schedule.getMesProductScheduleMaterialList();
         detailList.forEach(detail -> {

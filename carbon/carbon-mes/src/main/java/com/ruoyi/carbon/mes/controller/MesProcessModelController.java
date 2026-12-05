@@ -4,6 +4,8 @@ import com.github.xiaoymin.knife4j.annotations.DynamicParameter;
 import com.github.xiaoymin.knife4j.annotations.DynamicResponseParameters;
 import com.ruoyi.carbon.mes.domain.MesProcessModel;
 import com.ruoyi.carbon.mes.service.IMesProcessModelService;
+import com.ruoyi.carbon.wms.domain.WmsMaterialInfo;
+import com.ruoyi.carbon.wms.service.IWmsMaterialInfoService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -31,6 +33,23 @@ public class MesProcessModelController extends BaseController {
     @Autowired
     private IMesProcessModelService mesProcessModelService;
 
+    @Autowired
+    private IWmsMaterialInfoService wmsMaterialInfoService;
+
+    /**
+     * 获取物料档案信息
+     * @param model 工艺建模
+     */
+    public void getMaterialIInfo(MesProcessModel model) {
+        WmsMaterialInfo materialInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(model.getMaterialId());
+        if (materialInfo != null) {
+            model.setMaterialName(materialInfo.getName());
+            model.setMaterialModel(materialInfo.getModel());
+            model.setMaterialSpecification(materialInfo.getSpecification());
+            model.setMaterialUnit(materialInfo.getUnit());
+            model.setMaterialCode(materialInfo.getCode());
+        }
+    }
 
     /**
      * 查询工艺建模列表
@@ -46,7 +65,7 @@ public class MesProcessModelController extends BaseController {
     public TableDataInfo list(MesProcessModel mesProcessModel) {
         startPage();
         List<MesProcessModel> list = mesProcessModelService.selectMesProcessModelList(mesProcessModel);
-
+        list.forEach(this::getMaterialIInfo);
         return getDataTable(list);
     }
 
@@ -63,7 +82,7 @@ public class MesProcessModelController extends BaseController {
     @GetMapping("/export")
     public AjaxResult export(MesProcessModel mesProcessModel) {
         List<MesProcessModel> list = mesProcessModelService.selectMesProcessModelList(mesProcessModel);
-
+        list.forEach(this::getMaterialIInfo);
         ExcelUtil<MesProcessModel> util = new ExcelUtil<MesProcessModel>(MesProcessModel.class);
         return util.exportExcel(list, "processModel");
     }
@@ -80,7 +99,7 @@ public class MesProcessModelController extends BaseController {
     @GetMapping(value = "/{id}")
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         MesProcessModel model = mesProcessModelService.selectMesProcessModelById(id);
-
+        getMaterialIInfo(model);
         return AjaxResult.success(model);
     }
 

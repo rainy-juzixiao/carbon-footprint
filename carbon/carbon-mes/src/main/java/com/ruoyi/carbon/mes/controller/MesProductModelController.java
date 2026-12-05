@@ -39,7 +39,7 @@ public class MesProductModelController extends BaseController {
 
     /**
      * 获取物料档案产品信息
-     * @param model 工艺建模
+     * @param model 产品建模
      */
     public void getProductInfo(MesProductModel model) {
         WmsMaterialInfo productInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(model.getProductId());

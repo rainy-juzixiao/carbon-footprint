@@ -5,6 +5,8 @@ import com.github.xiaoymin.knife4j.annotations.DynamicResponseParameters;
 import com.ruoyi.carbon.mes.domain.MesProductModel;
 import com.ruoyi.carbon.mes.domain.MesProductModelDetail;
 import com.ruoyi.carbon.mes.service.IMesProductModelService;
+import com.ruoyi.carbon.wms.domain.WmsMaterialInfo;
+import com.ruoyi.carbon.wms.service.IWmsMaterialInfoService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
@@ -32,6 +34,24 @@ public class MesProductModelController extends BaseController {
     @Autowired
     private IMesProductModelService mesProductModelService;
 
+    @Autowired
+    private IWmsMaterialInfoService wmsMaterialInfoService;
+
+    /**
+     * 获取物料档案产品信息
+     * @param model 工艺建模
+     */
+    public void getProductInfo(MesProductModel model) {
+        WmsMaterialInfo productInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(model.getProductId());
+        if (productInfo != null) {
+            model.setProductName(productInfo.getName());
+            model.setProductModel(productInfo.getModel());
+            model.setProductSpecification(productInfo.getSpecification());
+            model.setProductUnit(productInfo.getUnit());
+            model.setProductCode(productInfo.getCode());
+        }
+    }
+
     /**
      * 查询产品建模列表
      */
@@ -46,6 +66,7 @@ public class MesProductModelController extends BaseController {
     public TableDataInfo list(MesProductModel mesProductModel) {
         startPage();
         List<MesProductModel> list = mesProductModelService.selectMesProductModelList(mesProductModel);
+        list.forEach(this::getProductInfo);
         return getDataTable(list);
     }
 
@@ -79,7 +100,20 @@ public class MesProductModelController extends BaseController {
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         MesProductModel model = mesProductModelService.selectMesProductModelById(id);
 
-        List<MesProductModelDetail> detailList = model.getMesProductModelDetailList();
+        if (model != null) { // workaround: NullPointerException
+            getProductInfo(model); // 获取物料信息
+            List<MesProductModelDetail> detailList = model.getMesProductModelDetailList();
+            detailList.forEach(detail -> {
+                WmsMaterialInfo materialInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(detail.getMaterialId());
+                if (materialInfo!=null) {
+                    detail.setMaterialCode(materialInfo.getCode());
+                    detail.setMaterialModel(materialInfo.getModel());
+                    detail.setMaterialName(materialInfo.getName());
+                    detail.setMaterialSpecification(materialInfo.getSpecification());
+                    detail.setMaterialUnit(materialInfo.getUnit());
+                }
+            });
+        }
 
         return AjaxResult.success(model);
     }

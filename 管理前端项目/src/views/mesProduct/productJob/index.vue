@@ -196,7 +196,8 @@
             </el-form>
             <template #footer>
                 <div class="dialog-footer">
-                    <el-button type="primary" @click="submitForm">确 定</el-button>
+                    <!-- 在状态为未执行时才可显示修改按钮 -->
+                    <el-button type="primary" @click="submitForm" v-if="form.status === '0'">确 定</el-button>
                     <el-button @click="cancel">取 消</el-button>
                 </div>
             </template>
@@ -386,9 +387,6 @@ function handleFinish(row) {
 function handleUpdate(row) {
     reset();
     const _id = row.id || ids.value;
-    if (row.status !== '0') {
-        return; // 未执行的直接返回
-    }
     getProductJob(_id).then(response => {
         form.value = response.data;
         let f = form.value;

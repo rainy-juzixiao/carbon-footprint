@@ -7,6 +7,8 @@ import com.ruoyi.carbon.mes.domain.MesProductPlanDetail;
 import com.ruoyi.carbon.mes.service.IMesProductPlanService;
 import com.ruoyi.carbon.scm.domain.ScmSaleOrder;
 import com.ruoyi.carbon.scm.service.IScmSaleOrderService;
+import com.ruoyi.carbon.wms.domain.WmsMaterialInfo;
+import com.ruoyi.carbon.wms.service.IWmsMaterialInfoService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.core.controller.BaseController;
@@ -40,6 +42,8 @@ public class MesProductPlanController extends BaseController {
     private IMesProductPlanService mesProductPlanService;
     @Autowired
     private IScmSaleOrderService orderService;
+    @Autowired
+    private IWmsMaterialInfoService materialInfoService;
 
     /**
      * 查询生产计划列表
@@ -59,7 +63,8 @@ public class MesProductPlanController extends BaseController {
             mesProductPlan.setApplyUser(String.valueOf(loginUserId));
         }
         List<MesProductPlan> list = mesProductPlanService.selectMesProductPlanList(mesProductPlan);
-        list.stream().forEach(plan -> {
+        list.forEach(plan -> {
+            // 获取订单号
             ScmSaleOrder order = orderService.selectScmSaleOrderById(plan.getOrderId());
             if (order != null) {
                 plan.setOrderNo(order.getOrderNo());
@@ -125,6 +130,17 @@ public class MesProductPlanController extends BaseController {
             plan.setOrderNo(order.getOrderNo());
         }
         List<MesProductPlanDetail> detailList = plan.getMesProductPlanDetailList();
+        detailList.forEach(detail -> {
+            // 获取物料信息
+            WmsMaterialInfo materialInfo = materialInfoService.selectWmsMaterialInfoById(detail.getMaterialId());
+            if (materialInfo != null) {
+                detail.setMaterialCode(materialInfo.getCode());
+                detail.setMaterialModel(materialInfo.getModel());
+                detail.setMaterialSpecification(materialInfo.getSpecification());
+                detail.setMaterialName(materialInfo.getName());
+                detail.setMaterialUnit(materialInfo.getUnit());
+            }
+        });
         return AjaxResult.success(plan);
     }
 

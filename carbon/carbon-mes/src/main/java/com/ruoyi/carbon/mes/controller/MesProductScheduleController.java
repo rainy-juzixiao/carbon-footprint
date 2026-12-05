@@ -70,7 +70,6 @@ public class MesProductScheduleController extends BaseController {
     public TableDataInfo list(MesProductSchedule mesProductSchedule) {
         startPage();
         List<MesProductSchedule> list = mesProductScheduleService.selectMesProductScheduleList(mesProductSchedule);
-        list.forEach(this::getMaterialInfo);
         return getDataTable(list);
     }
 

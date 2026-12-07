@@ -49,6 +49,17 @@ public class MesMaterialRequisitionController extends BaseController {
     @Autowired
     private IWmsMaterialInfoService wmsMaterialInfoService;
 
+    public void getProductInfo(MesMaterialRequisition apply) {
+        WmsMaterialInfo materialInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(apply.getProductId());
+        if (materialInfo != null) {
+            apply.setMaterialName(materialInfo.getName());
+            apply.setMaterialModel(materialInfo.getModel());
+            apply.setMaterialSpecification(materialInfo.getSpecification());
+            apply.setMaterialUnit(materialInfo.getUnit());
+            apply.setMaterialCode(materialInfo.getCode());
+        }
+    }
+
     /**
      * 查询领料申请列表
      */
@@ -67,7 +78,7 @@ public class MesMaterialRequisitionController extends BaseController {
             mesMaterialRequisition.setApplyUser(String.valueOf(loginUserId));
         }
         List<MesMaterialRequisition> list = mesMaterialRequisitionService.selectMesMaterialRequisitionList(mesMaterialRequisition);
-        list.stream().forEach(apply -> {
+        list.forEach(apply -> {
             //获取计划信息
             MesProductPlan plan = mesProductPlanService.selectMesProductPlanById(apply.getPlanId());
             if (plan != null) {
@@ -78,14 +89,7 @@ public class MesMaterialRequisitionController extends BaseController {
                 apply.setScheduleNo(schedule.getSerialNo());
             }
             //获取产品信息
-            WmsMaterialInfo materialInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(apply.getProductId());
-            if (materialInfo != null) {
-                apply.setMaterialCode(materialInfo.getCode());
-                apply.setMaterialModel(materialInfo.getModel());
-                apply.setMaterialName(materialInfo.getName());
-                apply.setMaterialUnit(materialInfo.getUnit());
-                apply.setMaterialSpecification(materialInfo.getSpecification());
-            }
+            getProductInfo(apply);
         });
         return getDataTable(list);
     }
@@ -112,7 +116,7 @@ public class MesMaterialRequisitionController extends BaseController {
             mesMaterialRequisition.setApplyStatus(UserConstants.APPLY_STATUS_WAIT_AUDIT);
         }
         List<MesMaterialRequisition> list = mesMaterialRequisitionService.selectMesMaterialRequisitionList(mesMaterialRequisition);
-        list.stream().forEach(apply -> {
+        list.forEach(apply -> {
             //获取计划信息
             MesProductPlan plan = mesProductPlanService.selectMesProductPlanById(apply.getPlanId());
             if (plan != null) {
@@ -152,7 +156,7 @@ public class MesMaterialRequisitionController extends BaseController {
             mesMaterialRequisition.setApplyUser(String.valueOf(loginUserId));
         }
         List<MesMaterialRequisition> list = mesMaterialRequisitionService.selectMesMaterialRequisitionList(mesMaterialRequisition);
-        list.stream().forEach(apply -> {
+        list.forEach(apply -> {
             //获取计划信息
             MesProductPlan plan = mesProductPlanService.selectMesProductPlanById(apply.getPlanId());
             if (plan != null) {
@@ -163,14 +167,7 @@ public class MesMaterialRequisitionController extends BaseController {
                 apply.setScheduleNo(schedule.getSerialNo());
             }
             //获取产品信息
-            WmsMaterialInfo materialInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(apply.getProductId());
-            if (materialInfo != null) {
-                apply.setMaterialCode(materialInfo.getCode());
-                apply.setMaterialModel(materialInfo.getModel());
-                apply.setMaterialName(materialInfo.getName());
-                apply.setMaterialUnit(materialInfo.getUnit());
-                apply.setMaterialSpecification(materialInfo.getSpecification());
-            }
+            getProductInfo(apply);
         });
         ExcelUtil<MesMaterialRequisition> util = new ExcelUtil<MesMaterialRequisition>(MesMaterialRequisition.class);
         return util.exportExcel(list, "requisitionApply");
@@ -189,14 +186,7 @@ public class MesMaterialRequisitionController extends BaseController {
     public AjaxResult getInfo(@PathVariable("id") Long id) {
         MesMaterialRequisition apply = mesMaterialRequisitionService.selectMesMaterialRequisitionById(id);
         //获取产品信息
-        WmsMaterialInfo productInfo = wmsMaterialInfoService.selectWmsMaterialInfoById(apply.getProductId());
-        if (productInfo != null) {
-            apply.setMaterialCode(productInfo.getCode());
-            apply.setMaterialModel(productInfo.getModel());
-            apply.setMaterialName(productInfo.getName());
-            apply.setMaterialUnit(productInfo.getUnit());
-            apply.setMaterialSpecification(productInfo.getSpecification());
-        }
+        getProductInfo(apply);
         //获取排产信息
         MesProductPlan plan = mesProductPlanService.selectMesProductPlanById(apply.getPlanId());
         if (plan != null) {
@@ -206,6 +196,7 @@ public class MesMaterialRequisitionController extends BaseController {
         if (schedule != null) {
             apply.setRequireQuantity(schedule.getRequireQuantity());
             apply.setProductDate(schedule.getProductDate());
+            apply.setScheduleNo(schedule.getSerialNo());
         }
         //获取物料信息
         List<MesMaterialRequisitionDetail> detailList = apply.getMesMaterialRequisitionDetailList();

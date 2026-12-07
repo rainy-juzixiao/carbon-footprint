@@ -97,16 +97,16 @@
 
                 <el-row>
                     <el-form-item label="产品" prop="materialName">
-                        <el-input v-model="form.materialName" placeholder="请选择计划排产" disabled />
+                        <el-input v-model="form.materialName" disabled />
                     </el-form-item>
                     <el-form-item label="型号" prop="materialModel">
-                        <el-input v-model="form.materialModel" placeholder="请选择计划排产" disabled />
+                        <el-input v-model="form.materialModel" disabled />
                     </el-form-item>
                     <el-form-item label="规格" prop="materialSpecification">
-                        <el-input v-model="form.materialSpecification" placeholder="请选择计划排产" disabled />
+                        <el-input v-model="form.materialSpecification" disabled />
                     </el-form-item>
                     <el-form-item label="单位" prop="materialUnit">
-                        <el-input v-model="form.materialUnit" placeholder="请选择计划排产" disabled />
+                        <el-input v-model="form.materialUnit" disabled />
                     </el-form-item>
                 </el-row>
                 <el-row>

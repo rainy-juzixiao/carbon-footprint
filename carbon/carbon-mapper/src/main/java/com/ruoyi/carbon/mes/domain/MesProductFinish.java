@@ -32,22 +32,18 @@ public class MesProductFinish extends BaseEntity
 
     /** 生产计划 */
     @ApiModelProperty("生产计划")
-    @Excel(name = "生产计划")
     private Long planId;
 
     /** 计划排产 */
     @ApiModelProperty("计划排产")
-    @Excel(name = "计划排产")
     private Long scheduleId;
 
     /** 生产作业 */
-    @ApiModelProperty("生产作业")
-    @Excel(name = "生产作业")
+    @ApiModelProperty("生产作业id")
     private Long jobId;
 
     /** 产品 */
     @ApiModelProperty("产品")
-    @Excel(name = "产品")
     private Long materialId;
 
     /** 完工日期 */
@@ -68,7 +64,6 @@ public class MesProductFinish extends BaseEntity
     
     /** 物料编码 */
     @ApiModelProperty("物料编码")
-    @Excel(name = "物料编码")
     private String materialCode;
 
     /** 物料名称 */
@@ -138,7 +133,7 @@ public class MesProductFinish extends BaseEntity
     {
         return scheduleId;
     }
-    public void setJobId(Long jobId) 
+    public void setJobId(Long jobId)
     {
         this.jobId = jobId;
     }
@@ -255,7 +250,7 @@ public class MesProductFinish extends BaseEntity
 		this.status = status;
 	}
 
-	public String getSerialNo() {
+    public String getSerialNo() {
 		return serialNo;
 	}
 

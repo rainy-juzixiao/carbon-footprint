@@ -9,6 +9,15 @@ export function listSupplier(query) {
   })
 }
 
+// 查询供应商待审核列表
+export function listSupplier4Audit(query) {
+  return request({
+    url: '/purchase/supplier/audit/list',
+    method: 'get',
+    params: query
+  })
+}
+
 // 查询供应商详细
 export function getSupplier(id) {
   return request({
@@ -30,6 +39,24 @@ export function addSupplier(data) {
 export function updateSupplier(data) {
   return request({
     url: '/purchase/supplier',
+    method: 'put',
+    data: data
+  })
+}
+
+// 提交供应商
+export function submitSupplier(data) {
+  return request({
+    url: '/purchase/supplier/submit',
+    method: 'put',
+    data: data
+  })
+}
+
+// 审核供应商
+export function auditSupplier(data) {
+  return request({
+    url: '/purchase/supplier/audit',
     method: 'put',
     data: data
   })

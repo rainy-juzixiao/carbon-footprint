@@ -110,7 +110,7 @@
         <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
             v-model:limit="queryParams.pageSize" @pagination="getList" />
 
-        <!-- 添加或修改出库申请对话框 -->
+        <!-- 添加或审核出库申请对话框 -->
         <el-dialog :title="title" v-model="open" width="1000px" append-to-body>
             <el-form ref="outWarehouseApplyRef" :model="form" :rules="rules" label-width="100px">
                 <el-row>
@@ -552,7 +552,7 @@ function handleUpdate(row) {
             getWhLocationOpts(item.whRegionId, index);
         })
         open.value = true;
-        title.value = "修改出库申请";
+        title.value = "审核出库申请";
     });
 }
 

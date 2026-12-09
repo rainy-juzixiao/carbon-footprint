@@ -576,13 +576,6 @@ function resetQuery() {
     handleQuery();
 }
 
-/** 新增按钮操作 */
-function handleAdd() {
-    reset();
-    open.value = true;
-    title.value = "添加入库申请";
-}
-
 /** 修改按钮操作 */
 function handleUpdate(row) {
     reset();
@@ -595,7 +588,7 @@ function handleUpdate(row) {
             getWhLocationOpts(item.whRegionId, index);
         })
         open.value = true;
-        title.value = "修改入库申请";
+        title.value = "审核入库申请";
     });
 }
 

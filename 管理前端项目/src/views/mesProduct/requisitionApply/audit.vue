@@ -44,8 +44,7 @@
             </el-form-item>
         </el-form>
 
-        <el-table v-loading="loading" :data="requisitionApplyList" @selection-change="handleSelectionChange">
-            <el-table-column type="selection" width="55" align="center" />
+        <el-table v-loading="loading" :data="requisitionApplyList">
             <el-table-column label="编号" align="center" prop="id" />
             <el-table-column label="领料单号" align="center" prop="serialNo" />
             <el-table-column label="生产计划" align="center" prop="planNo" />

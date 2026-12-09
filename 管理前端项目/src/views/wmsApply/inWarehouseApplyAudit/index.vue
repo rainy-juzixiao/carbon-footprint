@@ -192,7 +192,7 @@
                             </el-select>
                         </el-form-item>
                         <el-form-item label="审核意见">
-                            <el-input type="textarea" v-model="form.auditComment" :disabled="true" />
+                            <editor type="textarea" v-model="form.auditComment" min-height="180"/>
                         </el-form-item>
                     </el-row>
                 </div>

@@ -2,7 +2,7 @@
   <div class="app-container">
     <el-form :model="queryParams" ref="queryForm" :inline="true" v-show="showSearch" label-width="68px">
       <el-form-item label="分类编码" prop="code">
-        <el-input v-model="queryParams.code" placeholder="请输入分类编码" clearable @keyup.enter.native="handleQuery"/>
+        <el-input v-model="queryParams.code" placeholder="请输入分类编码" clearable @keyup.enter.native="handleQuery" />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" @click="handleQuery">搜索</el-button>
@@ -19,11 +19,11 @@
     </el-row>
 
     <el-table v-loading="loading" :data="materialCategoryList" row-key="id" default-expand-all
-              :tree-props="{children: 'children', hasChildren: 'hasChildren'}">
-      <el-table-column label="分类编码" align="center" prop="code" width="200"/>
-      <el-table-column label="分类名称" align="center" prop="name" width="200"/>
-      <el-table-column label="说明" align="center" prop="remark" width="200"/>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="200">
+      :tree-props="{ children: 'children', hasChildren: 'hasChildren' }">
+      <el-table-column label="分类编码" align="center" prop="code" />
+      <el-table-column label="分类名称" align="center" prop="name" />
+      <el-table-column label="说明" align="center" prop="remark" />
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
         <template #default="scope">
           <el-button type="text" @click="handleAdd(scope.row)" v-hasPermi="['system:materialCategory:add']">新增
           </el-button>
@@ -41,30 +41,27 @@
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="父级分类" prop="parentId">
           <treeselect v-model="form.parentId" :options="materialCategoryOptions" :normalizer="normalizer"
-                      placeholder="请选择父级分类编号"/>
+            placeholder="请选择父级分类编号" />
 
-          <el-tree-select
-              v-model="form.parentId"
-              :data="materialCategoryOptions"
-              :props="{ value: 'id', label: 'name', children: 'children' }"
-              value-key="id"
-              placeholder="选择"
-              check-strictly
-          />
+          <el-tree-select v-model="form.parentId" :data="materialCategoryOptions"
+            :props="{ value: 'id', label: 'name', children: 'children' }" value-key="id" placeholder="选择"
+            check-strictly />
         </el-form-item>
         <el-form-item label="分类编码" prop="code">
-          <el-input v-model="form.code" placeholder="请输入分类编码"/>
+          <el-input v-model="form.code" placeholder="请输入分类编码" />
         </el-form-item>
         <el-form-item label="分类名称" prop="name">
-          <el-input v-model="form.name" placeholder="请输入分类名称"/>
+          <el-input v-model="form.name" placeholder="请输入分类名称" />
         </el-form-item>
         <el-form-item label="说明" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容"/>
+          <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
         </el-form-item>
       </el-form>
-      <template slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button type="primary" @click="submitForm">确 定</el-button>
+          <el-button @click="cancel">取 消</el-button>
+        </div>
       </template>
     </el-dialog>
   </div>
@@ -105,13 +102,13 @@ export default {
       // 表单校验
       rules: {
         code: [
-          {max: 10, message: "分类编码最多10个字符", trigger: "blur"}
+          { max: 10, message: "分类编码最多10个字符", trigger: "blur" }
         ],
         name: [
-          {max: 20, message: "分类名称最多20个字符", trigger: "blur"}
+          { max: 20, message: "分类名称最多20个字符", trigger: "blur" }
         ],
         remark: [
-          {max: 20, message: "说明最多20个字符", trigger: "blur"}
+          { max: 20, message: "说明最多20个字符", trigger: "blur" }
         ],
       }
     };
@@ -143,7 +140,7 @@ export default {
     getTreeselect() {
       listMaterialCategory().then(response => {
         this.materialCategoryOptions = [];
-        const data = {id: 0, name: '顶级节点', children: []};
+        const data = { id: 0, name: '顶级节点', children: [] };
         data.children = this.handleTree(response.rows, "id", "parentId");
         this.materialCategoryOptions.push(data);
       });

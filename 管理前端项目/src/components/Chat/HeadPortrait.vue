@@ -5,10 +5,12 @@
 </template>
 
 <script>
+import headPortrait from '@/assets/images/head_portrait.jpg'
+
 export default {
     props: {
       imgUrl:{
-        default: require('@/assets/images/head_portrait.jpg')
+        default: headPortrait
       }
     }
 }

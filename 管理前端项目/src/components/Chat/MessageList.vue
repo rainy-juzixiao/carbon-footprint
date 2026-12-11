@@ -73,6 +73,7 @@ import HeadPortrait from '@/components/Chat/HeadPortrait'
 import Emoji from '@/components/Chat/Emoji'
 import FileCard from '@/components/Chat/FileCard.vue'
 import {parseTime} from '../../utils/neu'
+import headPortrait from '@/assets/images/head_portrait.jpg'
 
 export default {
   components: {
@@ -85,7 +86,7 @@ export default {
     return {
       userInputMessage: '',
       showEmoji: false,
-      userImage: require('@/assets/images/head_portrait.jpg'),
+      userImage: headPortrait,
 
       icons: [
         'el-icon-platform-eleme',

@@ -3,10 +3,14 @@ package com.ruoyi.carbon.chat.controller;
 import cn.hutool.core.date.DateTime;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.json.JSONUtil;
+import com.ruoyi.carbon.chat.domain.ChatMessageHistory;
 import com.ruoyi.carbon.chat.domain.WSMessage;
 import com.ruoyi.carbon.chat.domain.WsUserInfo;
+import com.ruoyi.carbon.chat.service.IChatMessageHistoryService;
 import com.ruoyi.common.enums.WSMessageEvent;
 import com.ruoyi.common.enums.WSMessageIdentity;
+import com.ruoyi.common.utils.spring.SpringUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.websocket.*;
@@ -16,6 +20,7 @@ import java.util.Date;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+@Slf4j
 @Component
 @ServerEndpoint(value = "/websocket")
 public class MyWebSocket {
@@ -56,8 +61,8 @@ public class MyWebSocket {
     public void onClose(Session session, CloseReason closeReason) {
         //移除相对应的session
         removeTalkTarget(session);
-        // TODO 通知后台更新用户列表
-
+        //通知后台更新用户列表
+        getUserOnlineList();
     }
 
     /**
@@ -104,7 +109,7 @@ public class MyWebSocket {
             }
         }
         getUserOnlineList();
-        System.out.println("发生错误 sessionID 用户退出" + session.getId());
+        log.info("发生错误 sessionID 用户退出{}", session.getId());
     }
 
     /**
@@ -210,8 +215,17 @@ public class MyWebSocket {
             setRecentTime(msg.getMessageTime());
             setUserAvatar(msg.getSenderAvatar());
             setSession(session);
-            // TODO 查表获取未读消息数量
-            setNumber(1);
+            // 查表获取未读消息数量
+            ChatMessageHistory query = new ChatMessageHistory();
+            query.setId(msg.getId().longValue());
+            query.setIdentity(WSMessageIdentity.USER.name());
+            query.setEvent(WSMessageEvent.TALK.name());
+            query.setNumber(1L);
+
+            IChatMessageHistoryService historyService =
+                    SpringUtils.getBean(IChatMessageHistoryService.class);
+            int unreadCount = historyService.selectChatMessageHistoryList(query).size();
+            setNumber(unreadCount);
         }});
         // 将新的表格发送给客服
         getUserOnlineList();
@@ -224,7 +238,7 @@ public class MyWebSocket {
      * @param session session
      */
     private void removeTalkTarget(Session session) {
-        System.out.println("移除sessionID" + session.getId());
+        log.info("移除sessionID" + session.getId());
         ADMIN_SESSION_MAP.remove(session.getId());
         USER_SESSION_MAP.remove(session.getId());
         for (Map.Entry<Integer, WsUserInfo> entry : ONLINE_MESSAGE.entrySet()) {

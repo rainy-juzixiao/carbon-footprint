@@ -32,6 +32,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="senderavatar != null  and senderavatar != ''"> and senderAvatar = #{senderavatar}</if>
             <if test="number != null "> and number = #{number}</if>
             <if test="messageTime != null "> and message_time = #{messageTime}</if>
+            <if test="id != null">and id = #{id}</if>
         </where>
     </select>
     

@@ -12,8 +12,8 @@
           <!--    客服      -->
           <div class="chat-friend" v-if="item.identity === 'ADMIN' || item.identity === 'ROBOT'">
             <div class="info-time">
-              <img v-if="item.identity === 'ADMIN'" src="@/assets/images/kefu.svg" alt=""/>
-              <img v-if="item.identity === 'ROBOT'" src="@/assets/logo/logo.png" alt=""/>
+              <img v-if="item.identity === 'ADMIN'" src="@/assets/images/kefu.svg" alt="" />
+              <img v-if="item.identity === 'ROBOT'" src="@/assets/logo/logo.png" alt="" />
               <span>{{ item.sendName }}</span>
               <span>{{ getTime(item.messageTime) }}</span>
             </div>
@@ -25,7 +25,7 @@
           <!--    我 （用户）      -->
           <div class="chat-me" v-else-if="item.identity === 'USER'">
             <div class="info-time">
-              <img :src="item.senderAvatar" alt=""/>
+              <img :src="item.senderAvatar" alt="" />
               <span>{{ item.sendName }}</span>
               <span>{{ getTime(item.messageTime) }}</span>
 
@@ -71,7 +71,7 @@
 import { getAnswer } from '@/api/chat/qa'
 import { mapGetters } from 'vuex'
 import { addHistory } from '@/api/chat/history'
-import {parseTime} from '@/utils/neu'
+import { parseTime } from '@/utils/neu'
 
 export default {
   name: 'Chat',
@@ -134,7 +134,7 @@ export default {
       this.socket.onerror = this.handleError
     },
     handleError() {
-      this.isCancel= true
+      this.isCancel = true
     },
     handleOpen() {
       const msg = JSON.stringify({
@@ -147,7 +147,7 @@ export default {
         recipient: 'Server',
         senderAvatar: this.avatar
       })
-      console.log("onopen",msg)
+      console.log("onopen", msg)
       this.socket.send(msg)
 
       this.messageList.push({
@@ -205,28 +205,34 @@ export default {
     handleMessage(message) {
       // 解析 JSON 数据
       const Json = JSON.parse(message.data)
+      if (message.event === 'END_SESSION') {
+        this.toggleHumanAndRobot()
+        this.humanEnded = true
+        return
+      }
+
       this.showMessage(Json)
     },
 
     // 打开计时器
-    startWSCloseTimer(){
-      this.wsCloseTimer = setTimeout(()=>{
+    startWSCloseTimer() {
+      this.wsCloseTimer = setTimeout(() => {
         //this.isCancel = true
-      },10000)
+      }, 10000)
     },
     // 清除计时器
-    cleanWSCloseTimer(){
+    cleanWSCloseTimer() {
       clearTimeout(this.wsCloseTimer)
     },
 
     // 重新连接
-    reConnect(){
+    reConnect() {
       this.isCancel = false
       this.cleanWSCloseTimer()
       this.startWSCloseTimer()
     },
     // 取消按钮 关闭 dialog 清除计时器 切换开关
-    cancelConnect(){
+    cancelConnect() {
       this.isCancel = false
       this.cleanWSCloseTimer()
       this.toggleHumanAndRobot()
@@ -264,7 +270,7 @@ export default {
       this.userInputMessage += content.slice(1, content.length - 1)
     },
 
-    createUserMessage(message){
+    createUserMessage(message) {
       return {
         id: this.userId,
         identity: 'USER',
@@ -284,7 +290,7 @@ export default {
     if (this.socket) {
       this.socket.close()
     }
-    if (this.wsCloseTimer){
+    if (this.wsCloseTimer) {
       this.cleanWSCloseTimer()
     }
   }
@@ -334,12 +340,15 @@ export default {
   padding: 20px;
   box-sizing: border-box;
   font-family: element-icons, serif;
-  background-color: rgba(0,0,0,.3);
+  background-color: rgba(0, 0, 0, .3);
 
   &::-webkit-scrollbar {
-    width: 0; /* Safari,Chrome 隐藏滚动条 */
-    height: 0; /* Safari,Chrome 隐藏滚动条 */
-    display: none; /* 移动端、pad 上Safari，Chrome，隐藏滚动条 */
+    width: 0;
+    /* Safari,Chrome 隐藏滚动条 */
+    height: 0;
+    /* Safari,Chrome 隐藏滚动条 */
+    display: none;
+    /* 移动端、pad 上Safari，Chrome，隐藏滚动条 */
   }
 
   .chat-wrapper {

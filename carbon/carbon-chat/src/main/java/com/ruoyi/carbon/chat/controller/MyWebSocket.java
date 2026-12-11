@@ -93,6 +93,16 @@ public class MyWebSocket {
             }
             // 转发消息
             relayMessage(msg, session);
+        } else if (msg.getEvent() == WSMessageEvent.END_SESSION
+                && ADMIN_SESSION_MAP.containsKey(session.getId())) {
+            int userId = Integer.parseInt(msg.getRecipient());
+            WsUserInfo user = ONLINE_MESSAGE.remove(userId);
+            WSMessage notice = new WSMessage();
+            notice.setEvent(WSMessageEvent.END_SESSION);
+            notice.setIdentity(WSMessageIdentity.ADMIN);
+            notice.setContent("人工服务已结束");
+            sendOne(user.getSession(), notice);
+            getUserOnlineList();
         }
     }
 

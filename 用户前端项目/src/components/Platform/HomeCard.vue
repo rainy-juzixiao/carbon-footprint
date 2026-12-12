@@ -2,8 +2,10 @@
   <div>
     <el-card class="card" :body-style="{ padding: '0px'}">
       <div slot="header"
-           style="display: flex;ustify-content: space-between;
-           justify-content: space-between;align-items: center;background-color: #328F6D"
+           style="display: flex;
+           justify-content: space-between;
+           align-items: center;
+           background-color: #328F6D"
       >
         <div class="cardHeader">
           <div class="cardTitle">{{ title }}</div>
@@ -132,7 +134,7 @@ export default {
 }
 
 .card {
-  width: 1200px;
+  width: 600px;
   height: 290px;
   border-radius: 12px;
   opacity: 1;

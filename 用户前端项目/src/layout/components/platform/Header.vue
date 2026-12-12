@@ -5,13 +5,18 @@
         <img src="@/assets/logo/logoImg.png" class="logo" /><span class="title">双碳采购网</span>
       </div>
     </router-link>
-    <el-tabs class="tabs" style="width: 30%;" :stretch="true" @tab-click="handleTabChange">
+    <el-tabs class="tabs" style="width: 55%;" :stretch="true" @tab-click="handleTabChange">
       <el-tab-pane label="主页" name="index" />
       <el-tab-pane label="政策法规" name="policylaw" />
       <el-tab-pane label="违规投诉" name="/complaint/list" />
+      <el-tab-pane label="平台公告" name="/bid/bidding" />
+      <el-tab-pane label="平台动态" name="/info/list" />
       <el-tab-pane label="会员服务" name="/member/list" />
+      <el-tab-pane label="用户社区" name="/community/list" />
+      <el-tab-pane label="热点新闻" name="/hotnews/list" />
+      <el-tab-pane label="积分商城" name="/creditshop/list" />
+      <el-tab-pane label="智能体" name="/agent/" />
     </el-tabs>
-
 
     <div class="login">
       <div style="padding-right: 30px;">
@@ -74,7 +79,7 @@ export default {
   components: { BidMessageList },
   data() {
     return {
-      routers: ['/index', '/policylaw/list', '/complaint/list', '/member/list']
+      routers: ['/index', '/policylaw/list', '/complaint/list', '/bid/list', '/info/list', '/member/list', '/community/list']
     }
   },
   methods: {

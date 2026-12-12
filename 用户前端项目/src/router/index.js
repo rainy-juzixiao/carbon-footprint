@@ -82,10 +82,22 @@ export const constantRoutes = [
             component: () => import('@/views/index'),
             meta: { title: '主页', icon: 'dashboard', noCache: true, affix: true }
           },
+          // 公告
+          {
+            path: '/bid/list',
+            component: () => import('@/views/bid/list.vue')
+          },
+          // 公告详细
+          {
+            path: '/bid/detail',
+            component: () => import('@/views/bid/detail.vue')
+          },
+          // 投标信息 
           {
             path: '/bid/biddingInfo',
             component: () => import('@/views/enterprise/biddingInfo.vue')
           },
+          // 会员服务
           {
             path: '/member/list',
             component: () => import('@/views/member/list.vue')
@@ -98,10 +110,12 @@ export const constantRoutes = [
             path: '/member/recharge',
             component: () => import('@/views/member/recharge.vue')
           },
+          // 投标列表
           {
             path: '/bid/list',
             component: () => import('@/views/bid/list.vue')
           },
+          // 平台动态
           {
             path: '/info/list',
             component: () => import('@/views/information/list.vue')
@@ -109,6 +123,15 @@ export const constantRoutes = [
           {
             path: '/info/detail',
             component: () => import('@/views/information/detail.vue')
+          },
+          // 用户社区
+          {
+            path: '/community/list',
+            component: () => import('@/views/community/list.vue')
+          },
+          {
+            path: '/community/detail',
+            component: () => import('@/views/community/detail.vue')
           },
           {
             path: '/policylaw/list',

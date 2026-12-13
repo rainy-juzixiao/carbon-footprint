@@ -45,7 +45,7 @@
       <el-col :span="24">
         <span class="label">法人/负责人身份证扫描件：</span>
         <span class="text"><el-button type="text" style="color: #17C2AA;padding-top: 0"
-                                      @click="showImage(enterpriseData.corpnIdcardImage,'法人/负责人身份证扫描件')">查看图片</el-button></span>
+            @click="showImage(1 /*enterpriseData.corpnIdcardImage*/, '法人/负责人身份证扫描件')">查看图片</el-button></span>
       </el-col>
     </el-row>
     <el-row>
@@ -74,7 +74,7 @@
       <el-col :span="24">
         <span class="label">营业执照扫描件：</span>
         <span class="text"><el-button type="text" style="color: #17C2AA;padding-top: 0"
-                                      @click="showImage(enterpriseData.businessLicenseImage,'营业执照扫描件')">查看图片</el-button></span>
+            @click="showImage(2 /* enterpriseData.businessLicenseImage */, '营业执照扫描件')">查看图片</el-button></span>
       </el-col>
     </el-row>
     <el-row>
@@ -117,20 +117,15 @@
       <el-col :span="24">
         <span class="label">开户许可证/基本户存款信息证：</span>
         <span class="text"><el-button type="text" style="color: #17C2AA;padding-top: 0"
-                                      @click="showImage(enterpriseData.accountLicence,'开户许可证/基本户存款信息证')">查看图片</el-button></span>
+            @click="showImage(3 /* enterpriseData.accountLicence */, '开户许可证/基本户存款信息证')">查看图片</el-button></span>
       </el-col>
     </el-row>
     <el-row v-if="showUpload">
       <el-col :span="24">
         <span class="label">上传文件：</span>
         <span class="text">
-        <fileUpload :file-type="fileType"
-                    :limit="limit"
-                    :file-size="size"
-                    :is-show-file-list="true"
-                    :is-show-tip="true"
-                    v-model="fileList"
-                    style="margin-left: 0px"/>
+          <fileUpload :file-type="fileType" :limit="limit" :file-size="size" :is-show-file-list="true"
+            :is-show-tip="true" v-model="fileList" style="margin-left: 0px" />
         </span>
       </el-col>
     </el-row>
@@ -138,34 +133,37 @@
       <el-col :span="24">
         <div style="width: 1200px;display: flex;flex-direction: row-reverse;">
           <el-button style="background: #17C2AA;width: 72px;height: 32px;border-radius: 4px;color: #FFFFFF;"
-                     @click="handleUpdate">{{ textValue }}
+            @click="handleUpdate">{{ textValue }}
           </el-button>
         </div>
       </el-col>
     </el-row>
-    <el-dialog v-model="imageVisible" :title="`${imageVisibleTitle}`" width="800px" append-to-body
-               :closed="closeImage">
-      <el-image :src="imageUrl"
-                style="display: block; max-width: 100%; min-height: 300px; margin: 0 auto;">
+    <el-dialog v-model="imageVisible" :title="`${imageVisibleTitle}`" width="800px" append-to-body :closed="closeImage">
+      <el-image :src="imageUrl" style="display: block; max-width: 100%; min-height: 300px; margin: 0 auto;">
         <div slot="placeholder" class="image-slot">
           加载中<span class="dot">...</span>
         </div>
       </el-image>
+
+      <div
+        style="position: absolute; top: 50%; left: 0; width: 100%; text-align: center; transform: rotateZ(45deg); opacity: 0.5;font-size: 50px;">
+        双碳采购网
+      </div>
     </el-dialog>
   </div>
 
 </template>
 
 <script>
-import {parseTime} from "@/utils/neu";
-import {getBaseUrl} from '@/utils/env'
+import { parseTime } from "@/utils/neu";
+import { getBaseUrl } from '@/utils/env'
 import ImageUpload from '@/components/ImageUpload'
 import FileUpload from '@/components/FileUpload'
 
 export default {
   name: "EnterpriseInfoPanel",
   props: ['dataSource', 'text', 'isShowUpload', 'type', 'limit', 'size'],
-  components: {ImageUpload, FileUpload},
+  components: { ImageUpload, FileUpload },
   data() {
     return {
       enterpriseData: {},
@@ -206,7 +204,17 @@ export default {
       this.enterpriseData['files'] = that.fileList
       this.$emit('handle-update', that.enterpriseData)
     },
-    showImage(url, title) {
+    showImage(type, title) {
+      let url = import.meta.env.VITE_APP_BASE_API;
+
+      if (type === 1) {
+        url += this.enterpriseData.corpnIdcardImage;
+      } else if (type === 2) {
+        url += this.enterpriseData.businessLicenseImage;
+      } else if (type === 3) {
+        url += this.enterpriseData.accountLicence;
+      }
+
       this.imageUrl = url;
       this.imageVisible = true;
       this.imageVisibleTitle = title;

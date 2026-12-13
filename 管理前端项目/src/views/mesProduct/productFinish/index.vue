@@ -124,15 +124,13 @@
                                 :value="dict.value"></el-option>
                         </el-select>
                     </el-form-item>
+                    <el-form-item label="生产批号" prop="batchNo">
+                        <el-input v-model="form.batchNo" placeholder="请输入生产批号" />
+                    </el-form-item>
                     <el-form-item label="备注" prop="remark">
-                        <el-input v-model="form.remark" placeholder="请输入备注" disabled />
+                        <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
                     </el-form-item>
                 </el-row>
-
-                <el-form-item label="生产批号" prop="batchNo">
-                    <el-input v-model="form.batchNo" placeholder="请输入生产批号" />
-                </el-form-item>
-
             </el-form>
             <template #footer>
                 <div class="dialog-footer">
@@ -145,7 +143,7 @@
 </template>
 
 <script setup name="ProductFinish">
-import { listProductFinish, getProductFinish, delProductFinish, updateProductFinish, exportProductFinish } from "@/api/mesProduct/productFinish";
+import { listProductFinish, getProductFinish, delProductFinish, addProductFinish, updateProductFinish, exportProductFinish } from "@/api/mesProduct/productFinish";
 import { ElMessageBox } from 'element-plus';
 const { proxy } = getCurrentInstance();
 const { product_finish_status } = proxy.useDict('product_finish_status');
@@ -174,6 +172,9 @@ const data = reactive({
         status: null,
     },
     rules: {
+        batchNo: [
+            { required: true, message: "生产批号不能为空", trigger: "blur" }
+        ],
     }
 });
 

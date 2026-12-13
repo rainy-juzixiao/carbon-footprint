@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.carbon.bid.mapper.BidCommunityCategoryMapper">
+
+    <resultMap type="BidCommunityCategory" id="BidCommunityCategoryResult">
+        <result property="id"    column="id"    />
+        <result property="name"    column="name"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="icon"    column="icon"    />
+    </resultMap>
+
+    <sql id="selectBidCommunityCategoryVo">
+        select id, name, create_by, create_time, update_by, update_time, remark, icon from bid_community_category
+    </sql>
+
+    <select id="selectBidCommunityCategoryList" parameterType="BidCommunityCategory" resultMap="BidCommunityCategoryResult">
+        <include refid="selectBidCommunityCategoryVo"/>
+        <where>
+        </where>
+    </select>
+
+    <select id="selectBidCommunityCategoryById" parameterType="Long" resultMap="BidCommunityCategoryResult">
+        <include refid="selectBidCommunityCategoryVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertBidCommunityCategory" parameterType="BidCommunityCategory">
+        insert into bid_community_category
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="id != null">id,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+            <if test="icon != null">icon,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="id != null">#{id},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+            <if test="icon != null">#{icon},</if>
+        </trim>
+    </insert>
+
+    <update id="updateBidCommunityCategory" parameterType="BidCommunityCategory">
+        update bid_community_category
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="icon != null">icon = #{icon},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteBidCommunityCategoryById" parameterType="Long">
+        delete from bid_community_category where id = #{id}
+    </delete>
+
+    <delete id="deleteBidCommunityCategoryByIds" parameterType="String">
+        delete from bid_community_category where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

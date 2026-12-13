@@ -17,9 +17,9 @@
                 <span :style="{ fontSize: `${curSize}px` }">发布时间：{{ detailData.bidPublishDatetime }}</span>
                 <br>
                 <el-button @click="handlePrint()">打印</el-button>
-                <el-button @click="changeFont(14)">小</el-button>
-                <el-button @click="changeFont(20)">中</el-button>
-                <el-button @click="changeFont(30)">大</el-button>
+                <el-button @click="changeFont(20)">小</el-button>
+                <el-button @click="changeFont(30)">中</el-button>
+                <el-button @click="changeFont(40)">大</el-button>
             </span>
             <span class="bidContent" :style="{ fontSize: `${curSize}px` }">
                 {{ detailData.bidContent }}

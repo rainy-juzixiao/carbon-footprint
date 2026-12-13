@@ -1,8 +1,35 @@
 <template>
-  <div>根据题目要求选手自行编写。</div>
+  <div class="detail">
+    <el-breadcrumb separator="/" class="breadcrumb">
+      <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+      <el-breadcrumb-item :to="{ path: '/policylaw/list' }">政策法规页</el-breadcrumb-item>
+      <el-breadcrumb-item>{{ detailData.title }}</el-breadcrumb-item>
+    </el-breadcrumb>
+
+    <div class="content">
+      <span class="title">{{ detailData.title }}</span>
+      <span class="publish">
+        <span>发布者：{{ detailData.publisher }}</span>
+        &nbsp;
+        &nbsp;
+        &nbsp;
+        &nbsp;
+        <span>发布时间：{{ detailData.publishDatetime }}</span>
+      </span>
+      <span class="bidContent" v-html="detailData.content"></span>
+    </div>
+  </div>
 </template>
 
-<script>
+<script setup>
+import { getPolicylaw } from "@/api/bid/policylaw";
+const { proxy } = getCurrentInstance();
+
+const detailData = ref({});
+
+getPolicylaw(proxy.$route.query.id).then(response => {
+  detailData.value = response.data;
+});
 
 </script>
 
@@ -109,9 +136,7 @@
           align-items: center;
         }
 
-        .datetime {
-
-        }
+        .datetime {}
       }
 
       li:hover {
@@ -122,5 +147,4 @@
   }
 
 }
-
 </style>

@@ -1,9 +1,58 @@
 <template>
-  <div>根据题目要求选手自行编写。</div>
+  <div class="list">
+    <el-breadcrumb separator="/" class="breadcrumb">
+      <el-breadcrumb-item :to="{ path: '/' }">首页</el-breadcrumb-item>
+      <el-breadcrumb-item>政策法规页</el-breadcrumb-item>
+    </el-breadcrumb>
+
+    <div class="content">
+      <el-table v-loading="loading" :data="policylawList">
+        <el-table-column label="序号" align="center" type="index" />
+        <el-table-column label="标题" align="center" prop="title" >
+          <template #default="scope">
+            <router-link :to="`/policylaw/detail?id=${scope.row.id}`">{{ scope.row.title }}</router-link>
+          </template>
+        </el-table-column>
+        <el-table-column label="发布时间" align="center" prop="publishDatetime" width="180">
+          <template #default="scope">
+            <span>{{ parseTime(scope.row.publishDatetime, '{y}-{m}-{d}') }}</span>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum"
+        v-model:limit="queryParams.pageSize" @pagination="getList" />
+    </div>
+  </div>
 </template>
 
-<script>
+<script setup>
+import { listPolicylaw } from "@/api/bid/policylaw";
 
+const policylawList = ref([]);
+const loading = ref(true);
+const total = ref(0);
+
+const data = reactive({
+  queryParams: {
+    pageNum: 1,
+    pageSize: 10,
+  },
+});
+
+const { queryParams } = toRefs(data);
+
+/** 查询政策法规列表 */
+function getList() {
+  loading.value = true;
+  listPolicylaw(queryParams.value).then(response => {
+    policylawList.value = response.rows;
+    total.value = response.total;
+    loading.value = false;
+  });
+}
+
+getList();
 </script>
 
 <style lang="scss" scoped>

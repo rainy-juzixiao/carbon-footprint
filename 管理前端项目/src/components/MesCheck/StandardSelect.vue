@@ -6,12 +6,6 @@
         <el-input v-model="queryParams.checkItemName" placeholder="请输入检验项目名称" clearable
           @keyup.enter.native="handleQuery" />
       </el-form-item>
-      <!-- <el-form-item label="检验类型" prop="checkType">
-        <el-select v-model="queryParams.checkType" placeholder="请选择检验类型" clearable filterable >
-          <el-option v-for="dict in checkTypeOptions" :key="dict.dictValue" :label="dict.dictLabel"
-            :value="dict.dictValue" />
-        </el-select>
-      </el-form-item> -->
       <el-form-item>
         <el-button  type="primary"   @click="handleQuery">搜索</el-button>
         <el-button    @click="resetQuery">重置</el-button>

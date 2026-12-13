@@ -127,16 +127,16 @@
               </el-select>
             </template>
           </el-table-column>
-<!--          <el-table-column label="通用查询类型" min-width="12%">-->
-<!--            <template #default="scope">-->
-<!--              <el-select v-model="scope.row.comQuery" clearable filterable placeholder="请选择">-->
-<!--                <el-option v-for="dict in comQueryOptions" :key="dict.code" :label="dict.name" :value="dict.code">-->
-<!--                  <span class="left">{{ dict.name }}</span>-->
-<!--                  <span class="right">{{ dict.code }}</span>-->
-<!--                </el-option>-->
-<!--              </el-select>-->
-<!--            </template>-->
-<!--          </el-table-column>-->
+         <el-table-column label="通用查询类型" min-width="12%">
+           <template #default="scope">
+             <el-select v-model="scope.row.comQuery" clearable filterable placeholder="请选择">
+               <el-option v-for="dict in comQueryOptions" :key="dict.code" :label="dict.name" :value="dict.code">
+                 <span class="left">{{ dict.name }}</span>
+                 <span class="right">{{ dict.code }}</span>
+               </el-option>
+             </el-select>
+           </template>
+         </el-table-column>
         </el-table>
       </el-tab-pane>
       <el-tab-pane label="生成信息" name="genInfo">
@@ -198,9 +198,9 @@ function submitForm() {
 
 const getQuerySelect = () => {
   // /** 查询通用查询下拉列表 */
-  // getComQueryOptionselect().then(res => {
-  //   comQueryOptions.value = res.rows;
-  // });
+  getComQueryOptionselect().then(res => {
+    comQueryOptions.value = res.rows;
+  });
 }
 getQuerySelect()
 function getFormPromise(form) {

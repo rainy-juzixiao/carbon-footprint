@@ -1,4 +1,6 @@
 <script>
+import { html2Text } from '@/utils'
+
 export default {
 	name: 'BidMessageList',
 	data() {
@@ -25,8 +27,9 @@ export default {
 					const message = { bidding, isRead: false }
 					this.messageList.unshift(message)
 					this.$notify({
-						title: '新投标',
-						message: bidding.bidTitle,
+						title: bidding.bidTitle,
+						dangerouslyUseHTMLString: true,
+						message: `<div class="summary">${html2Text(bidding.bidContent)}</div>`,
 						duration: 0,
 						onClick: () => {
 							this.handleClick({message})
@@ -69,11 +72,11 @@ export default {
 				<span>暂无消息</span>
 			</div>
 
-			<ul v-else style="height: 150px; width: 300px; padding: 10px; overflow-y: auto; list-style: none;">
+			<ul v-else style="height: 150px; width: 300px; padding: 10px; overflow-y: auto; list-style: none; border-radius: 8px;">
 				<li v-for="(message, index) in messageList" style="width: calc(100% - 20px)">
 					<el-badge value="新投标！" :hidden="message.isRead">
 						<div @click="handleClick({index})" style="line-height: 20px; max-height: 40px; overflow: hidden;">
-              <span>{{ message.isRead ? '未读' : '已读' }}</span>
+              <span>{{ message.isRead ? '已读' : '未读' }}</span>
               <span>{{ message.bidding.bidTitle }}</span>
               <span>{{ message.bidding.bidPublishDatetime }}</span>
 						</div>
@@ -86,4 +89,15 @@ export default {
 
 <style scoped lang="scss">
 
+</style>
+
+<style lang="scss">
+.summary {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	line-height: 1.5;
+}
 </style>

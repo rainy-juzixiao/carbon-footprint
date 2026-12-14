@@ -60,9 +60,15 @@ public class SysProfileController extends BaseController
     @PutMapping
     public AjaxResult updateProfile(@RequestBody SysUser user)
     {
-        if (userService.updateUserProfile(user) > 0)
+        LoginUser loginUser = tokenService.getLoginUser(ServletUtils.getRequest());
+        // 基本资料只更新表单字段，避免旧头像覆盖刚上传的头像。
+        SysUser profile = new SysUser(loginUser.getUser().getUserId());
+        profile.setNickName(user.getNickName());
+        profile.setPhonenumber(user.getPhonenumber());
+        profile.setEmail(user.getEmail());
+        profile.setSex(user.getSex());
+        if (userService.updateUserProfile(profile) > 0)
         {
-            LoginUser loginUser = tokenService.getLoginUser(ServletUtils.getRequest());
             // 更新缓存用户信息
             loginUser.getUser().setNickName(user.getNickName());
             loginUser.getUser().setPhonenumber(user.getPhonenumber());
@@ -113,7 +119,9 @@ public class SysProfileController extends BaseController
         {
             LoginUser loginUser = tokenService.getLoginUser(ServletUtils.getRequest());
             String avatar = FileUploadUtils.upload(RuoYiConfig.getAvatarPath(), file);
-            if (userService.updateUserAvatar(loginUser.getUsername(), avatar))
+            SysUser profile = new SysUser(loginUser.getUser().getUserId());
+            profile.setAvatar(avatar);
+            if (userService.updateUserProfile(profile) > 0)
             {
                 AjaxResult ajax = AjaxResult.success();
                 ajax.put("imgUrl", avatar);

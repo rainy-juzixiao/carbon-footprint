@@ -120,8 +120,8 @@
                     </el-select>
                 </el-form-item>
 
-                <el-form-item label="备注" prop="remark">
-                    <el-input v-model="form.remark" type="textarea" placeholder="请输入内容" />
+                <el-form-item label="联系方式" prop="remark">
+                    <el-input v-model="form.remark" placeholder="请输入联系方式" />
                 </el-form-item>
                 <el-form-item label="上传文件">
                     <file-upload @update:modelValue="handleFileListChange"
@@ -146,13 +146,21 @@
                         <dict-tag :options="bid_status" :value="parseInt(scope.row.status)" />
                     </template>
                 </el-table-column>
-                <el-table-column label="投标文件" align="center" prop="filesList" width="200">
+                <el-table-column label="身份证签名" align="center" width="140">
                     <template #default="scope">
-                        <ul>
-                            <li v-for="file in scope.row.filesList">
-                                <a :href="getFilePath(file.filePath)" target="_blank">{{ file.fileName }}</a>
-                            </li>
-                        </ul>
+                        <image-preview v-if="scope.row.idCard" :src="scope.row.idCard" :width="70" :height="46" />
+                        <span v-else>暂无</span>
+                    </template>
+                </el-table-column>
+                <el-table-column label="投标文件" align="center" width="200">
+                    <template #default="scope">
+                        <div v-if="scope.row.filesList && scope.row.filesList.length">
+                            <div v-for="file in scope.row.filesList" :key="file.id" style="line-height: 24px">
+                                <el-button link type="primary" @click="previewFile(file)">预览</el-button>
+                                <span>{{ file.fileName }}</span>
+                            </div>
+                        </div>
+                        <span v-else>未提交</span>
                     </template>
                 </el-table-column>
             </el-table>
@@ -189,6 +197,11 @@ function getFilePath(path) {
     return import.meta.env.VITE_APP_BASE_API + path;
 }
 
+/** 新页面在线查看标书 */
+function previewFile(file) {
+    window.open(getFilePath(file.filePath), "_blank");
+}
+
 const data = reactive({
     form: {},
     queryParams: {
@@ -197,6 +210,7 @@ const data = reactive({
         bidTitle: null,
         bidPublisher: null,
         category: null,
+        bidPublishDatetime: null,
         beginDate: null,
     },
     rules: {

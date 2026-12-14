@@ -2,9 +2,20 @@
   <div class="content">
     <el-table v-loading="loading" :data="biddingList" stripe>
       <el-table-column type="index" label="编号" width="70" />
-      <el-table-column label="标的名称" min-width="220">
+      <el-table-column label="投标状态" align="center" width="100">
+        <template #default="scope">
+          <span v-if="canSubmit(scope.row)" class="text-danger">未投标</span>
+          <span v-else class="text-success">已投标</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="标的发布名称" min-width="220">
         <template #default="scope">
           <span>{{ scope.row.bidTitle }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="中标结果" align="center" width="130">
+        <template #default="scope">
+          <el-button link type="success" @click="viewMaterials(scope.row)">查看中标结果</el-button>
         </template>
       </el-table-column>
       <el-table-column label="投标结束时间" align="center" width="170">
@@ -12,16 +23,15 @@
           <span>{{ parseTime(scope.row.endDate, '{y}-{m}-{d}') }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="状态" align="center" width="130">
+      <el-table-column label="报名状态" align="center" width="110">
         <template #default="scope">
-          <dict-tag :options="enterprisebidding_status" :value="scope.row.status" />
+          <span class="text-warning">报名成功</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" align="center" width="140" fixed="right">
         <template #default="scope">
-          <el-button v-if="canSubmit(scope.row)" link type="primary"
+          <el-button link type="success" :disabled="!canSubmit(scope.row)"
             @click="submitMaterials(scope.row)">提交资料</el-button>
-          <el-button v-else link type="primary" @click="viewMaterials(scope.row)">查看资料</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -33,27 +43,17 @@
 
 <script setup>
 import { listEnterpriseBidding } from '@/api/bid/enterpriseBidding'
-import useUserStore from '@/store/modules/user'
+import { getEnterprise } from '@/api/bid/enterprise'
 
 const { proxy } = getCurrentInstance()
 const biddingList = ref([])
-const enterprisebidding_status = ref([])
 const loading = ref(false)
 const total = ref(0)
-const queryParams = reactive({ pageNum: 1, pageSize: 10 })
-
-proxy.getDicts('enterprisebidding_status').then(response => {
-  enterprisebidding_status.value = response.data.map(item => {
-    return {
-      label: item.dictLabel,
-      value: item.dictValue
-    }
-  })
-});
+const queryParams = reactive({ pageNum: 1, pageSize: 5, enterpriseId: null })
 
 function getList() {
   loading.value = true
-  listEnterpriseBidding({ ...queryParams, enterpriseId: useUserStore.state.userId }).then(response => {
+  listEnterpriseBidding(queryParams).then(response => {
     biddingList.value = response.rows
     total.value = response.total
     loading.value = false
@@ -72,7 +72,10 @@ function viewMaterials(row) {
   proxy.$router.push({ path: '/enterprise/myBidding/detail', query: { id: row.id, readonly: '1' } })
 }
 
-getList()
+getEnterprise().then(response => {
+  queryParams.enterpriseId = response.data.id
+  getList()
+})
 </script>
 
 <style scoped>

@@ -1,33 +1,75 @@
 <template>
   <div class="detail">
-    <el-breadcrumb separator="/">
-      <el-breadcrumb-item :to="{ path: '/enterprise/myBidding' }">我的标的</el-breadcrumb-item>
-      <el-breadcrumb-item>投标资料提交</el-breadcrumb-item>
+    <el-breadcrumb separator="/" class="breadcrumb">
+      <el-breadcrumb-item :to="{ path: '/index' }">主页</el-breadcrumb-item>
+      <el-breadcrumb-item :to="{ path: '/enterprise/myBidding' }">参标项目</el-breadcrumb-item>
+      <el-breadcrumb-item>参标项目详情</el-breadcrumb-item>
     </el-breadcrumb>
 
     <div class="content">
+      <el-countdown v-if="bidding.endDate" :value="dayjs(bidding.endDate).endOf('day')" format="D天 HH时 mm分 ss秒"
+        style="text-align: center" :value-style="{ color: expired ? 'red' : 'black' }" @finish="expired = true">
+        <template #title><span style="color: green">距离招投标结束</span></template>
+      </el-countdown>
       <span class="title">{{ bidding.bidTitle }}</span>
       <dict-tag :options="enterprisebidding_status" :value="bidding.status" />
 
+      <el-steps align-center finish-status="success" :active="step">
+        <el-step title="报名" />
+        <el-step title="提交材料" />
+        <el-step title="开标结果" />
+      </el-steps>
+
+      <router-link v-if="project.id" :to="{ path: '/bid/biddingInfo', query: { id: project.id } }">
+        <el-descriptions title="项目信息" border :column="1">
+          <el-descriptions-item label="项目标题">{{ project.bidTitle }}</el-descriptions-item>
+          <el-descriptions-item label="发布时间">{{ project.bidPublishDatetime }}</el-descriptions-item>
+          <el-descriptions-item label="发布企业">{{ project.bidPublisher }}</el-descriptions-item>
+          <el-descriptions-item label="内容简介">{{ html2Text(project.bidContent) }}</el-descriptions-item>
+        </el-descriptions>
+      </router-link>
+
       <EnterpriseInfoPanel :data-source="enterprise" text="确认信息" @handle-update="proxy.$modal.msgSuccess('企业信息已确认')" />
 
-      <el-card shadow="never"> 
+      <el-card shadow="never">
         <template #header>
-          <span>资料上传提交</span>
+          <span>{{ readonly ? '已提交资料' : '资料上传提交' }}</span>
         </template>
-        <div>请上传本项目要求的投标资料</div>
-        <file-upload v-if="!readonly" :value="fileList" :file-size="100" :limit="10"
-          :file-type="['pdf', 'zip', 'rar', 'png', 'jpg', 'jpeg']" @input="fileList = $event" />
-        <div v-else>
+        <el-row>
+          <el-col :xs="24" :sm="8">
+            <h4>上传身份证</h4>
+            <image-preview v-if="readonly" :src="bidding.idCard" :width="148" :height="148" />
+            <image-upload v-else v-model="bidding.idCard" :limit="1" :is-show-tip="false" />
+          </el-col>
+          <el-col :xs="24" :sm="8">
+            <h4>签字</h4>
+            <sign-board v-if="!readonly" :width="300" :height="148" @confirm="handleSign" />
+            <image-preview v-else-if="signature" :src="signature.fileName" :width="148" :height="148" />
+          </el-col>
+          <el-col :xs="24" :sm="8">
+            <h4>身份证签名水印图片</h4>
+            <div v-if="bidding.idCard && signature" style="position: relative; display: inline-block">
+              <image-preview :src="bidding.idCard" :width="148" :height="148" />
+              <span
+                style="position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-25deg); opacity: .6">仅限本项目投标使用</span>
+            </div>
+          </el-col>
+        </el-row>
+        <el-divider />
+        <div v-if="!readonly">请上传本项目要求的投标资料</div>
+          <file-upload v-if="!readonly" ref="fileUpload" :value="fileList" :file-size="100" :limit="10"
+            :file-type="['pdf', 'zip', 'rar', 'png', 'jpg', 'jpeg']" @input="fileList = $event" />
+        <el-space v-else direction="vertical">
           <el-link v-for="file in fileList" :key="file.filePath" :href="file.url" target="_blank">
             {{ file.originalFileName }}
           </el-link>
-        </div>
-        <div>
+        </el-space>
+        <div style="text-align: right">
           <el-button>
             <router-link to="/enterprise/myBidding">返回</router-link>
           </el-button>
-          <el-button v-if="!readonly" type="primary" :loading="submitting" @click="submitForm">提交</el-button>
+          <el-button v-if="!readonly" type="primary" :disabled="expired" :loading="submitting"
+            @click="submitForm">提交</el-button>
         </div>
       </el-card>
     </div>
@@ -35,6 +77,11 @@
 </template>
 
 <script setup>
+import { dayjs } from 'element-plus'
+import { getBidding } from '@/api/bid/bidding'
+import { html2Text } from '@/utils'
+import ImageUpload from '@/components/ImageUpload/index.vue'
+import SignBoard from '@/components/SignBoard/SignBoard.vue'
 import { getEnterprise } from '@/api/bid/enterprise'
 import { getEnterpriseBidding, updateEnterpriseBidding } from '@/api/bid/enterpriseBidding'
 import EnterpriseInfoPanel from '@/layout/components/platform/enterpriseInfoPanel.vue'
@@ -48,15 +95,29 @@ const fileList = ref([])
 const route = useRoute()
 const readonly = computed(() => route.query.readonly === '1')
 const enterprisebidding_status = ref([])
+const project = ref({})
+const expired = ref(false)
+const step = ref(1)
+const fileUpload = ref()
+const signature = computed(() => fileList.value.find(file => file.originalFileName === '签名.png'))
+
+function handleSign({ canvas }) {
+  const upload = fileUpload.value.$refs.upload
+  canvas.toBlob(blob => {
+    upload.handleStart(new File([blob], '签名.png', { type: 'image/png' }))
+    upload.submit()
+  })
+}
 
 function submitForm() {
-  if (!fileList.value.length) {
+  if (!fileList.value.some(file => file !== signature.value)) {
     proxy.$modal.msgWarning('请先上传投标资料')
     return
   }
   submitting.value = true
   updateEnterpriseBidding({
     id: bidding.value.id,
+    idCard: bidding.value.idCard,
     status: 0,
     filesList: fileList.value.map(file => ({
       fileName: file.originalFileName || file.fileName,
@@ -64,7 +125,7 @@ function submitForm() {
     }))
   }).then(() => {
     submitting.value = false
-    proxy.$modal.msgSuccess('报名成功')
+    proxy.$modal.msgSuccess('提交成功')
     proxy.$router.push('/enterprise/myBidding');
   })
 }
@@ -82,6 +143,10 @@ getEnterprise(useUserStore.state.userId).then(response => {
 
 getEnterpriseBidding(route.query.id).then(response => {
   bidding.value = response.data
+  step.value = bidding.value.status == 3 ? 3 : bidding.value.filesList.length ? 2 : 1
+  getBidding(bidding.value.bidId).then(response => {
+    project.value = response.data
+  })
   fileList.value = response.data.filesList.map(file => ({
     fileName: file.filePath,
     originalFileName: file.fileName,

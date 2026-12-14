@@ -3,6 +3,8 @@ package com.ruoyi.carbon.bid.controller;
 import com.github.xiaoymin.knife4j.annotations.DynamicParameter;
 import com.github.xiaoymin.knife4j.annotations.DynamicResponseParameters;
 import com.ruoyi.carbon.bid.domain.BidEnterpriseBidding;
+import com.ruoyi.carbon.bid.domain.BidBidding;
+import com.ruoyi.carbon.bid.service.IBidBiddingService;
 import com.ruoyi.carbon.bid.service.IBidEnterpriseBiddingService;
 import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
@@ -31,6 +33,9 @@ public class BidEnterpriseBiddingController extends BaseController {
     @Autowired
     private IBidEnterpriseBiddingService bidEnterpriseBiddingService;
 
+    @Autowired
+    private IBidBiddingService bidBiddingService;
+
     /**
      * 查询企业投标列表
      */
@@ -45,6 +50,13 @@ public class BidEnterpriseBiddingController extends BaseController {
     public TableDataInfo list(BidEnterpriseBidding bidEnterpriseBidding) {
         startPage();
         List<BidEnterpriseBidding> list = bidEnterpriseBiddingService.selectBidEnterpriseBiddingList(bidEnterpriseBidding);
+        list.forEach(item -> {
+            BidBidding bidding = bidBiddingService.selectBidBiddingById(item.getBidId());
+            if (bidding != null) {
+                item.setBidTitle(bidding.getBidTitle());
+                item.setEndDate(bidding.getEndDate());
+            }
+        });
         return getDataTable(list);
     }
 
@@ -59,6 +71,13 @@ public class BidEnterpriseBiddingController extends BaseController {
     public TableDataInfo frontList(BidEnterpriseBidding bidEnterpriseBidding) {
         startPage();
         List<BidEnterpriseBidding> list = bidEnterpriseBiddingService.selectBidEnterpriseBiddingList(bidEnterpriseBidding);
+        list.forEach(item -> {
+            BidBidding bidding = bidBiddingService.selectBidBiddingById(item.getBidId());
+            if (bidding != null) {
+                item.setBidTitle(bidding.getBidTitle());
+                item.setEndDate(bidding.getEndDate());
+            }
+        });
         return getDataTable(list);
     }
 
@@ -102,7 +121,13 @@ public class BidEnterpriseBiddingController extends BaseController {
             @DynamicParameter(name = "msg", value = "返回消息内容")
     })
     public AjaxResult frontGetInfo(@PathVariable("id") Long id) {
-        return AjaxResult.success(bidEnterpriseBiddingService.selectBidEnterpriseBiddingById(id));
+        BidEnterpriseBidding bidding = bidEnterpriseBiddingService.selectBidEnterpriseBiddingById(id);
+        BidBidding bid = bidBiddingService.selectBidBiddingById(bidding.getBidId());
+        if (bid != null) {
+            bidding.setBidTitle(bid.getBidTitle());
+            bidding.setEndDate(bid.getEndDate());
+        }
+        return AjaxResult.success(bidding);
     }
 
     /**

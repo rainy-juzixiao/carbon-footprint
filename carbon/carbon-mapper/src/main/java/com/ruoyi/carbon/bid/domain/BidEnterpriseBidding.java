@@ -11,6 +11,7 @@ import com.ruoyi.common.core.domain.BaseEntity;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -75,6 +76,10 @@ public class BidEnterpriseBidding extends BaseEntity {
     @ApiModelProperty(value = "投标标题")
     private String bidTitle;
 
+    @ApiModelProperty(value = "投标结束时间")
+    @JsonFormat(pattern = "yyyy-MM-dd")
+    private Date endDate;
+
 
     /**
      * 投标文件
@@ -93,10 +98,20 @@ public class BidEnterpriseBidding extends BaseEntity {
         this.enterpriseName = enterpriseName;
     }
 
-
+    public String getBidTitle() {
+        return bidTitle;
+    }
 
     public void setBidTitle(String bidTitle) {
         this.bidTitle = bidTitle;
+    }
+
+    public Date getEndDate() {
+        return endDate;
+    }
+
+    public void setEndDate(Date endDate) {
+        this.endDate = endDate;
     }
 
     public void setId(Long id) {

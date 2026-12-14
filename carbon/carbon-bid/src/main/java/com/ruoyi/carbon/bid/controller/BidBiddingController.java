@@ -1,6 +1,9 @@
 package com.ruoyi.carbon.bid.controller;
 
 import java.util.List;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -37,6 +40,9 @@ public class BidBiddingController extends BaseController
 {
     @Autowired
     private IBidBiddingService bidBiddingService;
+
+    @Autowired
+    private BidBiddingWebSocketEndpoint endpoint;
 
     /**
      * 查询招投标列表
@@ -119,9 +125,11 @@ public class BidBiddingController extends BaseController
     @PreAuthorize("@ss.hasPermi('bid:bidding:add')")
     @Log(title = "招投标", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody BidBidding bidBidding)
-    {
-        return toAjax(bidBiddingService.insertBidBidding(bidBidding));
+    public AjaxResult add(@RequestBody BidBidding bidBidding) throws JsonProcessingException {
+        int count = bidBiddingService.insertBidBidding(bidBidding);
+        // 新增时需要向用户端发送通知
+        endpoint.sendAll(new ObjectMapper().writeValueAsString(bidBidding));
+        return toAjax(count);
     }
 
     /**

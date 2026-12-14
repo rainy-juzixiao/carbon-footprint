@@ -47,6 +47,11 @@
         limit 1
     </select>
 
+    <select id="selectNoSignUpBidBiddingList" parameterType="BidBidding" resultMap="BidBiddingResult">
+        <include refid="selectBidBiddingVo"/>
+        where (end_date is null or end_date >= curdate()) and id not in (select bid_id from bid_enterprise_bidding where enterprise_id = #{params.enterpriseId})
+    </select>
+
     <select id="selectBidBiddingById" parameterType="Long" resultMap="BidBiddingResult">
         <include refid="selectBidBiddingVo"/>
         where id = #{id}

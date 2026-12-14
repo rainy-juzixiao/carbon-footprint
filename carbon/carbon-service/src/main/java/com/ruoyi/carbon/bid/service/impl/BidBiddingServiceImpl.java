@@ -78,6 +78,18 @@ public class BidBiddingServiceImpl implements IBidBiddingService
     }
 
     /**
+     * 查询可投标的列表
+     * 
+     * @param bidBidding 招投标
+     * @return 招投标集合
+     */
+    @Override
+    public List<BidBidding> selectNoSignUpBidBiddingList(BidBidding bidBidding)
+    {
+        return bidBiddingMapper.selectNoSignUpBidBiddingList(bidBidding);
+    }
+
+    /**
      * 新增招投标
      * 
      * @param bidBidding 招投标

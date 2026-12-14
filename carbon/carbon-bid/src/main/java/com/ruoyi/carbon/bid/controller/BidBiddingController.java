@@ -71,6 +71,19 @@ public class BidBiddingController extends BaseController
     }
 
     /**
+     * 查询可投标的列表
+     */
+    @ApiOperation("查询可投标的列表")
+    @GetMapping("/front/list/noSignUp")
+    public TableDataInfo frontNoSignUpList(BidBidding bidBidding, Long enterpriseId)
+    {
+        startPage();
+        bidBidding.getParams().put("enterpriseId", enterpriseId);
+        List<BidBidding> list = bidBiddingService.selectNoSignUpBidBiddingList(bidBidding);
+        return getDataTable(list);
+    }
+
+    /**
      * 导出招投标列表
      */
     @ApiOperation("导出招投标列表")

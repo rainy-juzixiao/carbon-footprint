@@ -1,6 +1,7 @@
 package com.ruoyi.carbon.bid.domain;
 
 import java.util.Date;
+import java.util.List;
 
 import com.alibaba.fastjson.annotation.JSONField;
 import com.alibaba.fastjson.serializer.ToStringSerializer;
@@ -78,6 +79,9 @@ public class BidBidding extends BaseEntity
     @ApiModelProperty("状态")
     @Excel(name = "状态")
     private Long viewCount;
+
+    @ApiModelProperty("上传文件")
+    private List<BidBiddingFiles> filesList;
 
     public void setId(Long id) 
     {
@@ -168,6 +172,14 @@ public class BidBidding extends BaseEntity
     public Long getViewCount() 
     {
         return viewCount;
+    }
+
+    public List<BidBiddingFiles> getFilesList() {
+        return filesList;
+    }
+
+    public void setFilesList(List<BidBiddingFiles> filesList) {
+        this.filesList = filesList;
     }
 
     @Override

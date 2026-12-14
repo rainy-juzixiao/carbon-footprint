@@ -1,9 +1,7 @@
 <template>
   <div class="content">
     <EnterpriseInfoPanel :data-source="dataSource" text="修改" @handle-update="handleUpdate" />
-    <div v-if="dataSource.pass" style="
-     
-      ">
+    <div v-if="dataSource.pass" class="pass">
       审核通过
     </div>
     <el-dialog title="修改" v-model="open" width="1000px" append-to-body>

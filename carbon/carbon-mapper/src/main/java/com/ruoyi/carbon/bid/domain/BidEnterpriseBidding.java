@@ -44,6 +44,8 @@ public class BidEnterpriseBidding extends BaseEntity {
      */
     @ApiModelProperty("招标主键")
     @Excel(name = "招标主键")
+    @JsonFormat(shape = JsonFormat.Shape.STRING)
+    @JSONField(serializeUsing = ToStringSerializer.class)
     private Long bidId;
 
     @ApiModelProperty("身份证图片 url")

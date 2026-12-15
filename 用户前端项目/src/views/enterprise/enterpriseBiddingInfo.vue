@@ -44,15 +44,17 @@
           <el-col :xs="24" :sm="8">
             <h4>签字</h4>
             <sign-board v-if="!readonly" :width="300" :height="148" @confirm="handleSign" />
-            <image-preview v-else-if="signature" :src="signature.fileName" :width="148" :height="148" />
+            <image-preview v-else-if="signature" :src="signatureSrc" :width="148" :height="148" />
+            <span v-else-if="readonly">暂无签名图片</span>
           </el-col>
           <el-col :xs="24" :sm="8">
             <h4>身份证签名水印图片</h4>
-            <div v-if="bidding.idCard && signature" style="position: relative; display: inline-block">
+            <div v-if="bidding.idCard" style="position: relative; display: inline-block">
               <image-preview :src="bidding.idCard" :width="148" :height="148" />
               <span
                 style="position: absolute; inset: 0; display: grid; place-items: center; transform: rotate(-25deg); opacity: .6">仅限本项目投标使用</span>
             </div>
+            <span v-else>暂无身份证图片</span>
           </el-col>
         </el-row>
         <el-divider />
@@ -99,30 +101,42 @@ const enterprisebidding_status = ref([]);
 const project = ref({});
 const expired = ref(false);
 const step = ref(1);
-const signature = computed(() => fileList.value.find(file => file.originalFileName === '签名.png'));
+const signature = ref(null);
+const signatureSrc = computed(() => signature.value?.filePath || signature.value?.fileName || '');
 
 function handleSign({ canvas }) {
-  canvas.toBlob(async blob => {
+  canvas.toBlob(async (blob) => {
+    if (!blob) {
+      proxy.$modal.msgError('签名图片生成失败');
+      return;
+    }
     const formData = new FormData();
-    formData.append('file', blob, '签名.png');
-    const response = await request({
-      url: '/common/upload',
-      method: 'post',
-      data: formData
-    });
-    fileList.value = [
-      ...fileList.value.filter(file => file.originalFileName !== '签名.png'),
-      {
-        fileName: response.fileName,
-        originalFileName: response.originalFileName,
-        url: `${import.meta.env.VITE_APP_BASE_API}${response.fileName}`
+    formData.append('file', blob, `${Date.now()}.png`);
+    try {
+      const response = await request({
+        url: '/common/upload',
+        method: 'post',
+        data: formData
+      });
+      const upload = response.data || response;
+      if (!upload.fileName) {
+        proxy.$modal.msgError('签名图片上传失败');
+        return;
       }
-    ];
+      signature.value = {
+        fileName: upload.fileName,
+        originalFileName: upload.originalFileName,
+        filePath: upload.fileName,
+        url: upload.url || proxy.getBaseUrl() + upload.fileName
+      };
+    } catch {
+      proxy.$modal.msgError('签名图片上传失败');
+    }
   }, 'image/png');
 }
 
 function submitForm() {
-  if (!fileList.value.some(file => file.originalFileName !== '签名.png')) {
+  if (!fileList.value.some(file => file.fileName)) {
     proxy.$modal.msgWarning('请先上传资料');
     return;
   }
@@ -131,10 +145,17 @@ function submitForm() {
     id: bidding.value.id,
     idCard: bidding.value.idCard,
     status: 0,
-    filesList: fileList.value.map(file => ({
-      fileName: file.originalFileName || file.fileName,
-      filePath: file.fileName
-    }))
+    filesList: [
+      ...fileList.value.filter(file => file.fileName).map(file => ({
+        fileName: file.originalFileName || file.fileName,
+        filePath: file.fileName
+      })),
+      ...(signature.value?.filePath ? [{
+        fileName: signature.value.originalFileName || signature.value.fileName,
+        filePath: signature.value.filePath,
+        remark: 'signature'
+      }] : [])
+    ]
   }).then(() => {
     submitting.value = false;
     proxy.$modal.msgSuccess('提交成功');
@@ -155,11 +176,18 @@ getEnterprise(useUserStore.state.userId).then(response => {
 
 getEnterpriseBidding(route.query.id).then(response => {
   bidding.value = response.data;
-  step.value = bidding.value.status == 3 ? 3 : bidding.value.filesList.length ? 2 : 1;
+  const files = response.data.filesList || [];
+  const signatureFile = files.find(file => file.remark === 'signature' && file.filePath);
+  signature.value = signatureFile ? {
+    fileName: signatureFile.filePath,
+    originalFileName: signatureFile.fileName,
+    filePath: signatureFile.filePath
+  } : null;
+  step.value = bidding.value.status == 3 ? 3 : files.some(file => file.filePath && file.remark !== 'signature') ? 2 : 1;
   getBidding(bidding.value.bidId).then(response => {
     project.value = response.data;
   });
-  fileList.value = response.data.filesList.map(file => ({
+  fileList.value = files.filter(file => file.filePath && file.remark !== 'signature').map(file => ({
     fileName: file.filePath,
     originalFileName: file.fileName,
     filePath: file.filePath,

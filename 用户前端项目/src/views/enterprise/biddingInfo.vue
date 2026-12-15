@@ -46,30 +46,30 @@
 </template>
 
 <script setup>
-import { getBidding } from '@/api/bid/bidding'
-import { getEnterprise } from '@/api/bid/enterprise'
-import { listEnterpriseBidding, addEnterpriseBidding } from '@/api/bid/enterpriseBidding'
-import { html2Text } from '@/utils'
-import SliderCaptcha from '@/components/SliderCaptcha/SliderCaptcha.vue'
+import { getBidding } from '@/api/bid/bidding';
+import { getEnterprise } from '@/api/bid/enterprise';
+import { listEnterpriseBidding, addEnterpriseBidding } from '@/api/bid/enterpriseBidding';
+import { html2Text } from '@/utils';
+import SliderCaptcha from '@/components/SliderCaptcha/SliderCaptcha.vue';
 
-const { proxy } = getCurrentInstance()
+const { proxy } = getCurrentInstance();
 
-const detailData = ref({})
-const content = ref('')
-const curSize = ref(20)
-const enterpriseId = ref()
-const signed = ref(false)
-const open = ref(false)
-const filePath = ref('')
+const detailData = ref({});
+const content = ref('');
+const curSize = ref(20);
+const enterpriseId = ref();
+const signed = ref(false);
+const open = ref(false);
+const filePath = ref('');
 
 function getInfo(id) {
   getBidding(id).then(response => {
-    detailData.value = response.data
-    content.value = html2Text(response.data.bidContent.replace(/<br\s*\/?>|<\/p>/gi, '\n'))
-  })
+    detailData.value = response.data;
+    content.value = html2Text(response.data.bidContent.replace(/<br\s*\/?>|<\/p>/gi, '\n'));
+  });
   listEnterpriseBidding({ enterpriseId: enterpriseId.value, bidId: id }).then(response => {
-    signed.value = response.total > 0
-  })
+    signed.value = response.total > 0;
+  });
 }
 
 function handleSignUp() {
@@ -77,33 +77,32 @@ function handleSignUp() {
     confirmButtonText: '确定',
     cancelButtonText: '取消'
   }).then(() => {
-    return addEnterpriseBidding({ enterpriseId: enterpriseId.value, bidId: detailData.value.id })
+    return addEnterpriseBidding({ enterpriseId: enterpriseId.value, bidId: detailData.value.id });
   }).then(() => {
-
-    proxy.$modal.msgSuccess('报名成功')
+    proxy.$modal.msgSuccess('报名成功');
     getInfo(proxy.$route.query.id);
-  })
+  });
 }
 
 function handleDownload(file) {
-  filePath.value = file.filePath
-  open.value = true
+  filePath.value = file.filePath;
+  open.value = true;
 }
 
 function downloadFile() {
-  proxy.$modal.msgSuccess('验证成功')
-  open.value = false
-  proxy.$download.resource(filePath.value)
+  proxy.$modal.msgSuccess('验证成功');
+  open.value = false;
+  proxy.$download.resource(filePath.value);
 }
 
 function handlePrint() {
-  window.print()
+  window.print();
 }
 
 getEnterprise().then(response => {
-  enterpriseId.value = response.data.id
-  getInfo(proxy.$route.query.id)
-})
+  enterpriseId.value = response.data.id;
+  getInfo(proxy.$route.query.id);
+});
 
-getInfo(proxy.$route.query.id)
+getInfo(proxy.$route.query.id);
 </script>

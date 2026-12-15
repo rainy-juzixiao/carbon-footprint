@@ -42,40 +42,40 @@
 </template>
 
 <script setup>
-import { listEnterpriseBidding } from '@/api/bid/enterpriseBidding'
-import { getEnterprise } from '@/api/bid/enterprise'
+import { listEnterpriseBidding } from '@/api/bid/enterpriseBidding';
+import { getEnterprise } from '@/api/bid/enterprise';
 
-const { proxy } = getCurrentInstance()
-const biddingList = ref([])
-const loading = ref(false)
-const total = ref(0)
-const queryParams = reactive({ pageNum: 1, pageSize: 5, enterpriseId: null })
+const { proxy } = getCurrentInstance();
+const biddingList = ref([]);
+const loading = ref(false);
+const total = ref(0);
+const queryParams = reactive({ pageNum: 1, pageSize: 5, enterpriseId: null });
 
 function getList() {
-  loading.value = true
+  loading.value = true;
   listEnterpriseBidding(queryParams).then(response => {
-    biddingList.value = response.rows
-    total.value = response.total
-    loading.value = false
-  })
+    biddingList.value = response.rows;
+    total.value = response.total;
+    loading.value = false;
+  });
 }
 
 function canSubmit(row) {
-  return (row.status === null || row.status === undefined) && row.filesList.length === 0
+  return (row.status === null || row.status === undefined) && row.filesList.length === 0;
 }
 
 function submitMaterials(row) {
-  proxy.$router.push({ path: '/enterprise/myBidding/detail', query: { id: row.id } })
+  proxy.$router.push({ path: '/enterprise/myBidding/detail', query: { id: row.id } });
 }
 
 function viewMaterials(row) {
-  proxy.$router.push({ path: '/enterprise/myBidding/detail', query: { id: row.id, readonly: '1' } })
+  proxy.$router.push({ path: '/enterprise/myBidding/detail', query: { id: row.id, readonly: '1' } });
 }
 
 getEnterprise().then(response => {
-  queryParams.enterpriseId = response.data.id
-  getList()
-})
+  queryParams.enterpriseId = response.data.id;
+  getList();
+});
 </script>
 
 <style scoped>

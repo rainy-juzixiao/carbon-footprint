@@ -117,8 +117,8 @@
 import { getEnterprise, updateEnterprise } from '@/api/bid/enterprise';
 import EnterpriseInfoPanel from '@/layout/components/platform/enterpriseInfoPanel.vue';
 import useUserStore from '@/store/modules/user';
-import ImageUpload from '@/components/ImageUpload'
-import { rules } from './enterpriseInfoData'
+import ImageUpload from '@/components/ImageUpload';
+import { rules } from './enterpriseInfoData';
 
 let userId = useUserStore.state.userId;
 
@@ -129,10 +129,10 @@ const enterpriseAffiliation = ref({});
 const enterpriseNature = ref({});
 
 proxy.getDicts('enterprise_affiliation').then(response => {
-  enterpriseAffiliation.value = response.data
+  enterpriseAffiliation.value = response.data;
 });
 proxy.getDicts('enterprise_nature').then(response => {
-  enterpriseNature.value = response.data
+  enterpriseNature.value = response.data;
 });
 
 function submitForm() {

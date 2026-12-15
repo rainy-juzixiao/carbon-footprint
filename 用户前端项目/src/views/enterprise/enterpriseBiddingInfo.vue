@@ -57,7 +57,7 @@
         </el-row>
         <el-divider />
         <div v-if="!readonly">请上传本项目要求的投标资料</div>
-          <file-upload v-if="!readonly" ref="fileUpload" :value="fileList" :file-size="100" :limit="10"
+          <file-upload v-if="!readonly" :value="fileList" :file-size="100" :limit="10"
             :file-type="['pdf', 'zip', 'rar', 'png', 'jpg', 'jpeg']" @input="fileList = $event" />
         <el-space v-else direction="vertical">
           <el-link v-for="file in fileList" :key="file.filePath" :href="file.url" target="_blank">
@@ -77,44 +77,56 @@
 </template>
 
 <script setup>
-import { dayjs } from 'element-plus'
-import { getBidding } from '@/api/bid/bidding'
-import { html2Text } from '@/utils'
-import ImageUpload from '@/components/ImageUpload/index.vue'
-import SignBoard from '@/components/SignBoard/SignBoard.vue'
-import { getEnterprise } from '@/api/bid/enterprise'
-import { getEnterpriseBidding, updateEnterpriseBidding } from '@/api/bid/enterpriseBidding'
-import EnterpriseInfoPanel from '@/layout/components/platform/enterpriseInfoPanel.vue'
-import useUserStore from '@/store/modules/user'
+import { dayjs } from 'element-plus';
+import request from '@/utils/request';
+import { getBidding } from '@/api/bid/bidding';
+import { html2Text } from '@/utils';
+import ImageUpload from '@/components/ImageUpload/index.vue';
+import SignBoard from '@/components/SignBoard/SignBoard.vue';
+import { getEnterprise } from '@/api/bid/enterprise';
+import { getEnterpriseBidding, updateEnterpriseBidding } from '@/api/bid/enterpriseBidding';
+import EnterpriseInfoPanel from '@/layout/components/platform/enterpriseInfoPanel.vue';
+import useUserStore from '@/store/modules/user';
 
-const { proxy } = getCurrentInstance()
-const submitting = ref(false)
-const enterprise = ref({})
-const bidding = ref({})
-const fileList = ref([])
-const route = useRoute()
-const readonly = computed(() => route.query.readonly === '1')
-const enterprisebidding_status = ref([])
-const project = ref({})
-const expired = ref(false)
-const step = ref(1)
-const fileUpload = ref()
-const signature = computed(() => fileList.value.find(file => file.originalFileName === '签名.png'))
+const { proxy } = getCurrentInstance();
+const submitting = ref(false);
+const enterprise = ref({});
+const bidding = ref({});
+const fileList = ref([]);
+const route = useRoute();
+const readonly = computed(() => route.query.readonly === '1');
+const enterprisebidding_status = ref([]);
+const project = ref({});
+const expired = ref(false);
+const step = ref(1);
+const signature = computed(() => fileList.value.find(file => file.originalFileName === '签名.png'));
 
 function handleSign({ canvas }) {
-  const upload = fileUpload.value.$refs.upload
-  canvas.toBlob(blob => {
-    upload.handleStart(new File([blob], '签名.png', { type: 'image/png' }))
-    upload.submit()
-  })
+  canvas.toBlob(async blob => {
+    const formData = new FormData();
+    formData.append('file', blob, '签名.png');
+    const response = await request({
+      url: '/common/upload',
+      method: 'post',
+      data: formData
+    });
+    fileList.value = [
+      ...fileList.value.filter(file => file.originalFileName !== '签名.png'),
+      {
+        fileName: response.fileName,
+        originalFileName: response.originalFileName,
+        url: `${import.meta.env.VITE_APP_BASE_API}${response.fileName}`
+      }
+    ];
+  }, 'image/png');
 }
 
 function submitForm() {
-  if (!fileList.value.some(file => file !== signature.value)) {
-    proxy.$modal.msgWarning('请先上传投标资料')
-    return
+  if (!fileList.value.some(file => file.originalFileName !== '签名.png')) {
+    proxy.$modal.msgWarning('请先上传资料');
+    return;
   }
-  submitting.value = true
+  submitting.value = true;
   updateEnterpriseBidding({
     id: bidding.value.id,
     idCard: bidding.value.idCard,
@@ -124,36 +136,36 @@ function submitForm() {
       filePath: file.fileName
     }))
   }).then(() => {
-    submitting.value = false
-    proxy.$modal.msgSuccess('提交成功')
+    submitting.value = false;
+    proxy.$modal.msgSuccess('提交成功');
     proxy.$router.push('/enterprise/myBidding');
-  })
+  });
 }
 
 proxy.getDicts('enterprisebidding_status').then(response => {
   enterprisebidding_status.value = response.data.map(item => ({
     label: item.dictLabel,
     value: item.dictValue
-  }))
+  }));
 });
 
 getEnterprise(useUserStore.state.userId).then(response => {
-  enterprise.value = response.data
+  enterprise.value = response.data;
 });
 
 getEnterpriseBidding(route.query.id).then(response => {
-  bidding.value = response.data
-  step.value = bidding.value.status == 3 ? 3 : bidding.value.filesList.length ? 2 : 1
+  bidding.value = response.data;
+  step.value = bidding.value.status == 3 ? 3 : bidding.value.filesList.length ? 2 : 1;
   getBidding(bidding.value.bidId).then(response => {
-    project.value = response.data
-  })
+    project.value = response.data;
+  });
   fileList.value = response.data.filesList.map(file => ({
     fileName: file.filePath,
     originalFileName: file.fileName,
     filePath: file.filePath,
     url: proxy.getBaseUrl() + file.filePath
-  }))
-})
+  }));
+});
 </script>
 
 <style lang="scss" scoped>

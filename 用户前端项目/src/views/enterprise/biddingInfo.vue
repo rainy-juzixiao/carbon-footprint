@@ -81,7 +81,7 @@ function handleSignUp() {
   }).then(() => {
 
     proxy.$modal.msgSuccess('报名成功')
-    getInfo();
+    getInfo(proxy.$route.query.id);
   })
 }
 

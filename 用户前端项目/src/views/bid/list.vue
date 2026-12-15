@@ -12,7 +12,7 @@
     </div>
   </div>
 
-  <FloatCard v-if="newestBidding" :bid-bidding="newestBidding" @close="newestBidding = undefined"></FloatCard>
+  <FloatCard v-if="newest" :bid-bidding="newest" @close="newest = undefined"></FloatCard>
 </template>
 
 <script setup>
